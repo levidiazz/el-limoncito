@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragmentos/plantilla :: cabecera('Registrar devolución')}"></head>
+<head th:replace="~{fragmentos/plantilla :: cabecera('Solicitar devolución')}"></head>
 <body>
 <nav th:replace="~{fragmentos/plantilla :: menu}"></nav>
 <main class="container" style="max-width: 52rem;">
     <div th:replace="~{fragmentos/plantilla :: mensajes}"></div>
     <div class="encabezado-pagina">
-        <h1 class="h4">Registrar devolución de envases</h1>
+        <h1 class="h4">Solicitar devolución de envases</h1>
+        <p>La devolución se registra cuando el gerente la autoriza.</p>
     </div>
     <div class="panel mb-4">
         <h2 class="h6">1. Cliente con envases pendientes</h2>
@@ -47,7 +48,7 @@
             <div class="invalid-feedback" th:errors="*{cantidad}"></div>
         </div>
         <div class="d-flex gap-2">
-            <button class="btn btn-principal" type="submit">Registrar y reintegrar depósito</button>
+            <button class="btn btn-principal" type="submit">Enviar al gerente para autorización</button>
             <a class="btn btn-outline-secondary" th:href="@{/devoluciones}">Cancelar</a>
         </div>
     </form>

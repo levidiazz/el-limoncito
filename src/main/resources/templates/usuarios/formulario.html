@@ -9,15 +9,18 @@
     <form class="panel" th:action="@{${accion}}" th:object="${usuarioFormulario}" method="post" novalidate>
         <div class="mb-3">
             <label class="form-label" for="nombreCompleto">Nombre completo</label>
-            <input class="form-control" id="nombreCompleto" type="text" th:field="*{nombreCompleto}"
-                   th:classappend="${#fields.hasErrors('nombreCompleto')} ? 'is-invalid'">
+            <input class="form-control" id="nombreCompleto" type="text" th:field="*{nombreCompleto}" data-solo-letras
+                   maxlength="100" autocomplete="off" th:classappend="${#fields.hasErrors('nombreCompleto')} ? 'is-invalid'">
             <div class="invalid-feedback" th:errors="*{nombreCompleto}"></div>
+            <div class="form-text">Solo letras y espacios.</div>
         </div>
         <div class="mb-3">
             <label class="form-label" for="usuario">Usuario</label>
             <input class="form-control" id="usuario" type="text" th:field="*{usuario}" autocomplete="off"
+                   data-verificar-usuario th:attr="data-id-actual=${usuarioFormulario.id}"
                    th:classappend="${#fields.hasErrors('usuario')} ? 'is-invalid'">
             <div class="invalid-feedback" th:errors="*{usuario}"></div>
+            <div class="form-text" id="estadoUsuario" aria-live="polite"></div>
         </div>
         <div class="mb-3">
             <label class="form-label" for="idRol">Rol</label>
@@ -33,8 +36,19 @@
                 <span th:if="${nuevo}">Contraseña</span>
                 <span th:unless="${nuevo}">Nueva contraseña (dejar vacío para conservar la actual)</span>
             </label>
-            <input class="form-control" id="contrasena" type="password" name="contrasena" autocomplete="new-password">
-            <div class="form-text">Mínimo 8 caracteres.</div>
+            <input class="form-control" id="contrasena" type="password" name="contrasena" autocomplete="new-password"
+                   maxlength="15" data-politica-contrasena th:required="${nuevo}">
+            <ul class="politica-contrasena list-unstyled form-text mb-0" id="politicaContrasena" aria-live="polite">
+                <li data-regla="longitud"><i class="bi bi-circle"></i> De 8 a 15 caracteres</li>
+                <li data-regla="numero"><i class="bi bi-circle"></i> Al menos un número</li>
+                <li data-regla="especial"><i class="bi bi-circle"></i> Al menos un carácter especial (# $ @ &amp;)</li>
+            </ul>
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="confirmacion">Repetir contraseña</label>
+            <input class="form-control" id="confirmacion" type="password" name="confirmacion" autocomplete="new-password"
+                   maxlength="15" data-confirma-contrasena="#contrasena" th:required="${nuevo}">
+            <div class="form-text" id="estadoConfirmacion" aria-live="polite"></div>
         </div>
         <div class="d-flex gap-2">
             <button class="btn btn-principal" type="submit">Guardar</button>

@@ -12,10 +12,13 @@ public class AutenticacionServicio {
 
     private final UsuarioRepositorio usuarioRepositorio;
     private final BitacoraServicio bitacoraServicio;
+    private final NotificacionServicio notificacionServicio;
 
-    public AutenticacionServicio(UsuarioRepositorio usuarioRepositorio, BitacoraServicio bitacoraServicio) {
+    public AutenticacionServicio(UsuarioRepositorio usuarioRepositorio, BitacoraServicio bitacoraServicio,
+                                 NotificacionServicio notificacionServicio) {
         this.usuarioRepositorio = usuarioRepositorio;
         this.bitacoraServicio = bitacoraServicio;
+        this.notificacionServicio = notificacionServicio;
     }
 
     @Transactional
@@ -43,6 +46,9 @@ public class AutenticacionServicio {
             if (bloquear) {
                 bitacoraServicio.registrar(usuario, "CUENTA_BLOQUEADA",
                         "La cuenta se bloqueó por " + MAXIMO_INTENTOS + " intentos fallidos seguidos.");
+                String aviso = "La cuenta " + usuario.getUsuario() + " se bloqueó por " + MAXIMO_INTENTOS + " intentos fallidos seguidos.";
+                notificacionServicio.enviar(NotificacionServicio.ADMINISTRADOR, "SEGURIDAD", "Cuenta bloqueada", aviso, "/usuarios");
+                notificacionServicio.enviar(NotificacionServicio.GERENTE, "SEGURIDAD", "Cuenta bloqueada", aviso, null);
             } else {
                 bitacoraServicio.registrar(usuario, "INTENTO_FALLIDO", "Intento fallido número " + intentos + ".");
             }

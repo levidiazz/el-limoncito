@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head th:replace="~{fragmentos/plantilla :: cabecera('Productos')}"></head>
 <body>
 <nav th:replace="~{fragmentos/plantilla :: menu}"></nav>
@@ -7,7 +7,7 @@
     <div th:replace="~{fragmentos/plantilla :: mensajes}"></div>
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h1 class="h4 mb-0">Catálogo de productos</h1>
-        <a class="btn btn-principal" th:href="@{/productos/nuevo}">Nuevo producto</a>
+        <a class="btn btn-principal" sec:authorize="hasRole('ALMACEN')" th:href="@{/productos/nuevo}"><i class="bi bi-plus-lg me-1"></i>Nuevo producto</a>
     </div>
     <form class="row g-2 mb-3" th:action="@{/productos}" method="get">
         <div class="col-sm-6 col-md-4">
@@ -34,7 +34,7 @@
                 <th class="text-end">Menudeo</th>
                 <th class="text-end">Mayoreo</th>
                 <th>Estado</th>
-                <th></th>
+                <th class="text-end" sec:authorize="hasRole('ALMACEN')">Acciones</th>
             </tr>
             </thead>
             <tbody>
@@ -51,7 +51,7 @@
                     <span th:if="${p.activo}" class="badge text-bg-success">Activo</span>
                     <span th:unless="${p.activo}" class="badge text-bg-secondary">Baja</span>
                 </td>
-                <td class="text-end text-nowrap">
+                <td class="text-end text-nowrap" sec:authorize="hasRole('ALMACEN')">
                     <a class="btn btn-sm btn-outline-secondary" th:href="@{/productos/{id}/editar(id=${p.id})}">Modificar</a>
                     <form class="d-inline" th:if="${p.activo}" th:action="@{/productos/{id}/baja(id=${p.id})}" method="post">
                         <button class="btn btn-sm btn-outline-danger" type="submit">Dar de baja</button>

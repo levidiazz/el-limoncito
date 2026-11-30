@@ -9,6 +9,8 @@ public interface UsuarioRepositorio extends JpaRepository<Usuario, Integer> {
 
     Optional<Usuario> findByUsuario(String usuario);
 
+    Optional<Usuario> findFirstByRolNombreOrderByIdAsc(String rol);
+
     boolean existsByUsuarioIgnoreCase(String usuario);
 
     boolean existsByUsuarioIgnoreCaseAndIdNot(String usuario, Integer id);

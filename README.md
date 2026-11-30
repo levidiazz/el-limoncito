@@ -50,9 +50,41 @@ Contraseña de todos: `Limoncito2026` (cambiarla en "Cambiar contraseña").
 | Existencias | HU-11.1 a HU-11.4 | Irvin Montero |
 | Mermas | HU-9.1 a HU-9.4 | Ingrid Arcadio |
 
+## Sprint 3
+
+| Módulo | Historias |
+|---|---|
+| Clientes, ventas y carrito | HU-7.x, HU-12.x |
+| Comprobantes | HU-13.x |
+| Depósito y devolución de envases | HU-10.x |
+
+## Sprint 4
+
+| Módulo | Historias |
+|---|---|
+| Bitácora con filtros y exportación | HU-3.1 a HU-3.4 |
+| Panel de control y reportes en PDF y Excel | HU-14.1 a HU-14.4 |
+| Predicción de ventas con inteligencia artificial | HU-15.1 a HU-15.4 |
+| Sugerencias de pedido y pedido en PDF | HU-16.1 a HU-16.4 |
+| Respaldo y restauración de la base de datos | HU-17.1 a HU-17.4 |
+
+Correcciones de la revisión del Reporte 3:
+
+- Usuarios y roles: columna de acciones y "Eliminar" en lugar de "Dar de baja".
+- Nombre solo con letras; contraseña de 8 a 15 caracteres con número y carácter especial (# $ @ &); campo para repetir la contraseña con confirmación en pantalla; usuario no repetido.
+- Gerente General: al iniciar sesión debe leer las notificaciones pendientes antes de continuar y recibe avisos en tiempo real (stock bajo, mermas, devoluciones por autorizar, sugerencias).
+- Almacén da de alta y modifica productos y categorías; el Gerente General solo los consulta.
+- Cajero: no ve existencias; inicia la devolución de envases y el Gerente General la autoriza o la rechaza.
+
+## Predicción, sugerencias y respaldos
+
+- La predicción usa Python (`ia/predecir.py`). Instalar una vez las librerías con `pip install -r ia/requirements.txt`. Si el comando no es `python3`, cambiar `limoncito.ia.python` en `application.properties`.
+- Los respaldos usan `pg_dump` y `pg_restore` de PostgreSQL. Si no están en el PATH, indicar su ruta completa en `limoncito.respaldo.pg-dump` y `limoncito.respaldo.pg-restore`. Se guardan en la carpeta `respaldos`.
+- El respaldo automático diario se configura desde Administración > Respaldos.
+
 ## Datos históricos de prueba
 
-Para probar el modelo de predicción se pueden cargar ocho productos, tres clientes y 200 días de ventas simuladas arrancando con el perfil `demo`:
+Para probar el sistema se pueden cargar 52 productos de 10 categorías, tres clientes, ocho proveedores, existencias (algunas por debajo del mínimo), mermas y ventas simuladas desde mayo hasta el día anterior arrancando con el perfil `demo`:
 
 ```
 mvn spring-boot:run -Dspring-boot.run.profiles=demo

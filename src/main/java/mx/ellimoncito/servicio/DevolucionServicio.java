@@ -11,6 +11,10 @@ import java.util.Map;
 import mx.ellimoncito.formulario.DevolucionFormulario;
 import mx.ellimoncito.modelo.Cliente;
 import mx.ellimoncito.modelo.MovimientoEnvase;
+import mx.ellimoncito.modelo.SolicitudDevolucion;
+import mx.ellimoncito.modelo.Usuario;
+import mx.ellimoncito.repositorio.SolicitudDevolucionRepositorio;
+import org.springframework.data.domain.PageRequest;
 import mx.ellimoncito.modelo.TipoEnvase;
 import mx.ellimoncito.repositorio.ClienteRepositorio;
 import mx.ellimoncito.repositorio.DevolucionRepositorio;
@@ -54,10 +58,16 @@ public class DevolucionServicio {
     private final TipoEnvaseRepositorio tipoEnvaseRepositorio;
     private final UsuarioActualServicio usuarioActualServicio;
     private final BitacoraServicio bitacoraServicio;
+    private final SolicitudDevolucionRepositorio solicitudRepositorio;
+    private final NotificacionServicio notificacionServicio;
 
     public DevolucionServicio(DevolucionRepositorio devolucionRepositorio, ClienteRepositorio clienteRepositorio,
                               TipoEnvaseRepositorio tipoEnvaseRepositorio,
-                              UsuarioActualServicio usuarioActualServicio, BitacoraServicio bitacoraServicio) {
+                              UsuarioActualServicio usuarioActualServicio, BitacoraServicio bitacoraServicio,
+                              SolicitudDevolucionRepositorio solicitudRepositorio,
+                              NotificacionServicio notificacionServicio) {
+        this.solicitudRepositorio = solicitudRepositorio;
+        this.notificacionServicio = notificacionServicio;
         this.devolucionRepositorio = devolucionRepositorio;
         this.clienteRepositorio = clienteRepositorio;
         this.tipoEnvaseRepositorio = tipoEnvaseRepositorio;
@@ -110,10 +120,111 @@ public class DevolucionServicio {
     }
 
     @Transactional
-    public void registrar(DevolucionFormulario formulario) {
+    public void solicitar(DevolucionFormulario formulario) {
         Cliente cliente = cliente(formulario.getIdCliente());
         TipoEnvase tipo = tipoEnvaseRepositorio.findById(formulario.getIdTipoEnvase())
                 .orElseThrow(() -> new ReglaNegocioException("El tipo de envase no existe."));
+        validarPendientes(cliente, tipo, formulario.getCantidad());
+        if (solicitudRepositorio.existsByClienteIdAndTipoEnvaseIdAndEstado(cliente.getId(), tipo.getId(),
+                SolicitudDevolucion.PENDIENTE)) {
+            throw new ReglaNegocioException("Ya hay una solicitud pendiente de autorización para ese cliente y ese envase.");
+        }
+        SolicitudDevolucion solicitud = new SolicitudDevolucion();
+        solicitud.setCliente(cliente);
+        solicitud.setTipoEnvase(tipo);
+        solicitud.setCantidad(formulario.getCantidad());
+        solicitud.setSolicita(usuarioActualServicio.obtener());
+        solicitud.setFechaSolicitud(LocalDateTime.now());
+        solicitudRepositorio.save(solicitud);
+        String detalle = solicitud.getSolicita().getNombreCompleto() + " solicita devolver " + formulario.getCantidad()
+                + " de " + tipo.getNombre() + " del cliente " + cliente.getNombre() + ".";
+        bitacoraServicio.registrar("DEVOLUCION_SOLICITUD", detalle);
+        notificacionServicio.enviar(NotificacionServicio.GERENTE, "DEVOLUCION", "Devolución por autorizar", detalle,
+                "/autorizaciones");
+    }
+
+    @Transactional
+    public void autorizar(Integer idSolicitud) {
+        SolicitudDevolucion solicitud = solicitudPendiente(idSolicitud);
+        DevolucionFormulario formulario = new DevolucionFormulario();
+        formulario.setIdCliente(solicitud.getCliente().getId());
+        formulario.setIdTipoEnvase(solicitud.getTipoEnvase().getId());
+        formulario.setCantidad(solicitud.getCantidad());
+        MovimientoEnvase movimiento = aplicar(formulario, solicitud.getSolicita());
+        solicitud.setEstado(SolicitudDevolucion.AUTORIZADA);
+        solicitud.setResuelve(usuarioActualServicio.obtener());
+        solicitud.setFechaResolucion(LocalDateTime.now());
+        solicitud.setIdMovimientoEnvase(movimiento.getId());
+        solicitudRepositorio.save(solicitud);
+        String detalle = "Se autorizó la devolución de " + solicitud.getCantidad() + " de "
+                + solicitud.getTipoEnvase().getNombre() + " de " + solicitud.getCliente().getNombre()
+                + ". Reintegra $" + movimiento.getMonto() + " al cliente.";
+        bitacoraServicio.registrar("DEVOLUCION_AUTORIZADA", detalle);
+        notificacionServicio.enviar(NotificacionServicio.VENTAS, "DEVOLUCION", "Devolución autorizada", detalle,
+                "/devoluciones");
+    }
+
+    @Transactional
+    public void rechazar(Integer idSolicitud, String motivo) {
+        if (motivo == null || motivo.isBlank()) {
+            throw new ReglaNegocioException("Escribe el motivo del rechazo.");
+        }
+        SolicitudDevolucion solicitud = solicitudPendiente(idSolicitud);
+        solicitud.setEstado(SolicitudDevolucion.RECHAZADA);
+        solicitud.setResuelve(usuarioActualServicio.obtener());
+        solicitud.setFechaResolucion(LocalDateTime.now());
+        solicitud.setMotivoRechazo(motivo.trim().length() > 150 ? motivo.trim().substring(0, 150) : motivo.trim());
+        solicitudRepositorio.save(solicitud);
+        String detalle = "Se rechazó la devolución de " + solicitud.getCantidad() + " de "
+                + solicitud.getTipoEnvase().getNombre() + " de " + solicitud.getCliente().getNombre()
+                + ". Motivo: " + solicitud.getMotivoRechazo() + ".";
+        bitacoraServicio.registrar("DEVOLUCION_RECHAZADA", detalle);
+        notificacionServicio.enviar(NotificacionServicio.VENTAS, "DEVOLUCION", "Devolución rechazada", detalle,
+                "/devoluciones");
+    }
+
+    @Transactional
+    public void revertir(Integer idSolicitud) {
+        SolicitudDevolucion solicitud = solicitudRepositorio.findById(idSolicitud)
+                .orElseThrow(() -> new ReglaNegocioException("La solicitud no existe."));
+        if (!solicitud.isAutorizada() || solicitud.getIdMovimientoEnvase() == null) {
+            throw new ReglaNegocioException("Solo se pueden revertir devoluciones autorizadas.");
+        }
+        cancelar(solicitud.getIdMovimientoEnvase());
+        solicitud.setEstado(SolicitudDevolucion.RECHAZADA);
+        solicitud.setIdMovimientoEnvase(null);
+        solicitud.setMotivoRechazo("Revertida por el gerente");
+        solicitud.setResuelve(usuarioActualServicio.obtener());
+        solicitud.setFechaResolucion(LocalDateTime.now());
+        solicitudRepositorio.save(solicitud);
+        notificacionServicio.enviar(NotificacionServicio.VENTAS, "DEVOLUCION", "Devolución revertida",
+                "El gerente revirtió la devolución de " + solicitud.getCliente().getNombre()
+                        + ". Recupera el depósito que se reintegró.", "/devoluciones");
+    }
+
+    public List<SolicitudDevolucion> solicitudesPendientes() {
+        return solicitudRepositorio.findByEstadoOrderByFechaSolicitudAsc(SolicitudDevolucion.PENDIENTE);
+    }
+
+    public List<SolicitudDevolucion> solicitudesResueltas() {
+        return solicitudRepositorio.findByEstadoNotOrderByFechaResolucionDesc(SolicitudDevolucion.PENDIENTE, PageRequest.of(0, 15));
+    }
+
+    public List<SolicitudDevolucion> misSolicitudes() {
+        Usuario usuario = usuarioActualServicio.obtener();
+        return solicitudRepositorio.findBySolicitaIdOrderByFechaSolicitudDesc(usuario.getId(), PageRequest.of(0, 20));
+    }
+
+    private SolicitudDevolucion solicitudPendiente(Integer id) {
+        SolicitudDevolucion solicitud = solicitudRepositorio.findById(id)
+                .orElseThrow(() -> new ReglaNegocioException("La solicitud no existe."));
+        if (!solicitud.isPendiente()) {
+            throw new ReglaNegocioException("La solicitud ya fue resuelta.");
+        }
+        return solicitud;
+    }
+
+    private void validarPendientes(Cliente cliente, TipoEnvase tipo, int cantidad) {
         long pendientes = pendientesDelCliente(cliente.getId()).stream()
                 .filter(p -> p.tipoEnvase().getId().equals(tipo.getId()))
                 .mapToLong(EnvasePendiente::pendientes)
@@ -121,25 +232,28 @@ public class DevolucionServicio {
         if (pendientes <= 0) {
             throw new ReglaNegocioException(cliente.getNombre() + " no tiene envases pendientes de ese tipo.");
         }
-        if (formulario.getCantidad() > pendientes) {
+        if (cantidad > pendientes) {
             throw new ReglaNegocioException("El cliente solo tiene " + pendientes + " envases pendientes de ese tipo.");
         }
+    }
+
+    private MovimientoEnvase aplicar(DevolucionFormulario formulario, Usuario usuario) {
+        Cliente cliente = cliente(formulario.getIdCliente());
+        TipoEnvase tipo = tipoEnvaseRepositorio.findById(formulario.getIdTipoEnvase())
+                .orElseThrow(() -> new ReglaNegocioException("El tipo de envase no existe."));
+        validarPendientes(cliente, tipo, formulario.getCantidad());
         BigDecimal monto = tipo.getValorDeposito().multiply(BigDecimal.valueOf(formulario.getCantidad()));
         tipo.setVaciosEnBodega(tipo.getVaciosEnBodega() + formulario.getCantidad());
         tipoEnvaseRepositorio.save(tipo);
-
         MovimientoEnvase movimiento = new MovimientoEnvase();
         movimiento.setTipoEnvase(tipo);
-        movimiento.setUsuario(usuarioActualServicio.obtener());
+        movimiento.setUsuario(usuario);
         movimiento.setIdCliente(cliente.getId());
         movimiento.setTipo(MovimientoEnvase.DEVOLUCION_CLIENTE);
         movimiento.setCantidad(formulario.getCantidad());
         movimiento.setMonto(monto);
         movimiento.setFechaHora(LocalDateTime.now());
-        devolucionRepositorio.save(movimiento);
-        bitacoraServicio.registrar("DEVOLUCION_ALTA",
-                cliente.getNombre() + " devolvió " + formulario.getCantidad() + " de " + tipo.getNombre()
-                        + ". Depósito reintegrado: $" + monto + ".");
+        return devolucionRepositorio.save(movimiento);
     }
 
     @Transactional

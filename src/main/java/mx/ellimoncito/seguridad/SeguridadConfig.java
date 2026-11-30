@@ -1,6 +1,7 @@
 package mx.ellimoncito.seguridad;
 
 import org.springframework.context.annotation.Bean;
+import org.springframework.http.HttpMethod;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -17,9 +18,18 @@ public class SeguridadConfig {
                 .authorizeHttpRequests(reglas -> reglas
                         .requestMatchers("/login", "/css/**", "/js/**", "/error").permitAll()
                         .requestMatchers("/usuarios/**").hasRole("ADMINISTRADOR")
-                        .requestMatchers("/categorias/**", "/productos/**", "/proveedores/**").hasRole("GERENTE_GENERAL")
+                        .requestMatchers(HttpMethod.GET, "/productos", "/categorias").hasAnyRole("GERENTE_GENERAL", "ALMACEN")
+                        .requestMatchers("/categorias/**", "/productos/**").hasRole("ALMACEN")
+                        .requestMatchers("/proveedores/**").hasRole("GERENTE_GENERAL")
                         .requestMatchers("/entradas/**", "/mermas/**", "/envases/**").hasRole("ALMACEN")
-                        .requestMatchers("/existencias/**").hasAnyRole("GERENTE_GENERAL", "VENTAS", "ALMACEN")
+                        .requestMatchers("/existencias/**").hasAnyRole("GERENTE_GENERAL", "ALMACEN")
+                        .requestMatchers("/autorizaciones/**").hasRole("GERENTE_GENERAL")
+                        .requestMatchers("/notificaciones/**").authenticated()
+                        .requestMatchers("/bitacora/**").hasAnyRole("ADMINISTRADOR", "GERENTE_GENERAL")
+                        .requestMatchers("/panel", "/reportes/**", "/sugerencias/**").hasRole("GERENTE_GENERAL")
+                        .requestMatchers(HttpMethod.POST, "/prediccion/reentrenar").hasRole("ADMINISTRADOR")
+                        .requestMatchers("/prediccion/**").hasAnyRole("ADMINISTRADOR", "GERENTE_GENERAL")
+                        .requestMatchers("/respaldos/**").hasRole("ADMINISTRADOR")
                         .requestMatchers("/clientes", "/clientes/nuevo").hasAnyRole("GERENTE_GENERAL", "VENTAS")
                         .requestMatchers("/clientes/**").hasRole("GERENTE_GENERAL")
                         .requestMatchers("/ventas/nueva", "/ventas/carrito/**", "/ventas/cobrar").hasRole("VENTAS")

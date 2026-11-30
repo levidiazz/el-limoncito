@@ -22,7 +22,7 @@
         <button class="btn btn-outline-secondary" type="submit"><i class="bi bi-search me-1"></i>Buscar</button>
     </form>
 
-    <div class="alert alert-warning" th:if="${!bajoMinimo.isEmpty()}" sec:authorize="hasRole('GERENTE_GENERAL')">
+    <div class="alert alert-warning" th:if="${!bajoMinimo.isEmpty()}" sec:authorize="hasAnyRole('GERENTE_GENERAL','ALMACEN')">
         <strong th:text="${bajoMinimo.size() == 1 ? '1 producto está bajo su stock mínimo' : bajoMinimo.size() + ' productos están bajo su stock mínimo'}">Productos bajo su stock mínimo</strong>
         <ul class="mb-0">
             <li th:each="e : ${bajoMinimo}"

@@ -2,6 +2,7 @@ import argparse
 import os
 import sys
 from datetime import datetime
+from zoneinfo import ZoneInfo
 
 import numpy as np
 import pandas as pd
@@ -29,6 +30,7 @@ def conectar():
         dbname=os.getenv("DB_NOMBRE", "el_limoncito"),
         user=os.getenv("DB_USUARIO", "postgres"),
         password=os.getenv("DB_CONTRASENA", "postgres"),
+        options="-c timezone=America/Mexico_City",
     )
 
 
@@ -121,7 +123,7 @@ def registrar_en_base(algoritmo, mae, desde, hasta):
                                                error_mae, activo)
                 VALUES (%s, %s, %s, %s, %s, %s, TRUE)
                 """,
-                (algoritmo[:50], datetime.now().strftime("%Y.%m.%d"), datetime.now(), desde, hasta, round(mae, 4)),
+                (algoritmo[:50], datetime.now(ZoneInfo("America/Mexico_City")).replace(tzinfo=None).strftime("%Y.%m.%d"), datetime.now(ZoneInfo("America/Mexico_City")).replace(tzinfo=None), desde, hasta, round(mae, 4)),
             )
 
 

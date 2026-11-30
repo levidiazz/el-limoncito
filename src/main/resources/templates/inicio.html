@@ -42,9 +42,9 @@
             </a>
         </li>
     </ul>
-    <h2 class="titulo-seccion" sec:authorize="hasAnyRole('GERENTE_GENERAL','VENTAS','ALMACEN')">Inventario</h2>
-    <ul class="panel sin-relleno lista-accesos" sec:authorize="hasAnyRole('GERENTE_GENERAL','VENTAS','ALMACEN')">
-        <li sec:authorize="hasAnyRole('GERENTE_GENERAL','VENTAS','ALMACEN')">
+    <h2 class="titulo-seccion" sec:authorize="hasAnyRole('GERENTE_GENERAL','ALMACEN')">Inventario</h2>
+    <ul class="panel sin-relleno lista-accesos" sec:authorize="hasAnyRole('GERENTE_GENERAL','ALMACEN')">
+        <li sec:authorize="hasAnyRole('GERENTE_GENERAL','ALMACEN')">
             <a th:href="@{/existencias}">
                 <span class="icono"><i class="bi bi-boxes"></i></span>
                 <span><strong>Existencias</strong><span class="detalle">Inventario por producto y lote, con alerta de stock mínimo.</span></span>
@@ -73,16 +73,16 @@
             </a>
         </li>
     </ul>
-    <h2 class="titulo-seccion" sec:authorize="hasRole('GERENTE_GENERAL')">Catálogo</h2>
-    <ul class="panel sin-relleno lista-accesos" sec:authorize="hasRole('GERENTE_GENERAL')">
-        <li sec:authorize="hasRole('GERENTE_GENERAL')">
+    <h2 class="titulo-seccion" sec:authorize="hasAnyRole('GERENTE_GENERAL','ALMACEN')">Catálogo</h2>
+    <ul class="panel sin-relleno lista-accesos" sec:authorize="hasAnyRole('GERENTE_GENERAL','ALMACEN')">
+        <li sec:authorize="hasAnyRole('GERENTE_GENERAL','ALMACEN')">
             <a th:href="@{/productos}">
                 <span class="icono"><i class="bi bi-tag"></i></span>
-                <span><strong>Productos y precios</strong><span class="detalle">Catálogo con precio de menudeo y mayoreo.</span></span>
+                <span><strong>Productos y precios</strong><span class="detalle" sec:authorize="hasRole('ALMACEN')">Da de alta y modifica los productos del catálogo.</span><span class="detalle" sec:authorize="hasRole('GERENTE_GENERAL')">Consulta el catálogo con precio de menudeo y mayoreo.</span></span>
                 <i class="bi bi-chevron-right flecha"></i>
             </a>
         </li>
-        <li sec:authorize="hasRole('GERENTE_GENERAL')">
+        <li sec:authorize="hasAnyRole('GERENTE_GENERAL','ALMACEN')">
             <a th:href="@{/categorias}">
                 <span class="icono"><i class="bi bi-diagram-3"></i></span>
                 <span><strong>Categorías</strong><span class="detalle">Agrupa los productos para encontrarlos más rápido.</span></span>
@@ -97,12 +97,71 @@
             </a>
         </li>
     </ul>
-    <h2 class="titulo-seccion" sec:authorize="hasRole('ADMINISTRADOR')">Administración</h2>
-    <ul class="panel sin-relleno lista-accesos" sec:authorize="hasRole('ADMINISTRADOR')">
+    <h2 class="titulo-seccion" sec:authorize="hasRole('GERENTE_GENERAL')">Análisis y decisiones</h2>
+    <ul class="panel sin-relleno lista-accesos" sec:authorize="hasRole('GERENTE_GENERAL')">
+        <li>
+            <a th:href="@{/autorizaciones}">
+                <span class="icono"><i class="bi bi-patch-check"></i></span>
+                <span><strong>Autorizar devoluciones</strong><span class="detalle">Solicitudes de devolución de envases que esperan tu autorización.</span></span>
+                <i class="bi bi-chevron-right flecha"></i>
+            </a>
+        </li>
+        <li>
+            <a th:href="@{/panel}">
+                <span class="icono"><i class="bi bi-speedometer2"></i></span>
+                <span><strong>Panel de control</strong><span class="detalle">Ventas, productos más vendidos y stock bajo de un vistazo.</span></span>
+                <i class="bi bi-chevron-right flecha"></i>
+            </a>
+        </li>
+        <li>
+            <a th:href="@{/reportes}">
+                <span class="icono"><i class="bi bi-file-earmark-bar-graph"></i></span>
+                <span><strong>Reportes</strong><span class="detalle">Ventas, inventario y envases, con descarga en PDF y Excel.</span></span>
+                <i class="bi bi-chevron-right flecha"></i>
+            </a>
+        </li>
+        <li>
+            <a th:href="@{/prediccion}">
+                <span class="icono"><i class="bi bi-graph-up-arrow"></i></span>
+                <span><strong>Predicción de ventas</strong><span class="detalle">Demanda esperada por producto con el modelo de inteligencia artificial.</span></span>
+                <i class="bi bi-chevron-right flecha"></i>
+            </a>
+        </li>
+        <li>
+            <a th:href="@{/sugerencias}">
+                <span class="icono"><i class="bi bi-lightbulb"></i></span>
+                <span><strong>Sugerencias de pedido</strong><span class="detalle">Qué pedir al proveedor según la predicción y el stock.</span></span>
+                <i class="bi bi-chevron-right flecha"></i>
+            </a>
+        </li>
+    </ul>
+    <h2 class="titulo-seccion" sec:authorize="hasAnyRole('ADMINISTRADOR','GERENTE_GENERAL')">Administración</h2>
+    <ul class="panel sin-relleno lista-accesos" sec:authorize="hasAnyRole('ADMINISTRADOR','GERENTE_GENERAL')">
         <li sec:authorize="hasRole('ADMINISTRADOR')">
             <a th:href="@{/usuarios}">
                 <span class="icono"><i class="bi bi-person-gear"></i></span>
-                <span><strong>Usuarios y roles</strong><span class="detalle">Altas, cambios, bloqueos y bajas de cuentas.</span></span>
+                <span><strong>Usuarios y roles</strong><span class="detalle">Altas, cambios, bloqueos y eliminación de cuentas.</span></span>
+                <i class="bi bi-chevron-right flecha"></i>
+            </a>
+        </li>
+        <li>
+            <a th:href="@{/bitacora}">
+                <span class="icono"><i class="bi bi-journal-text"></i></span>
+                <span><strong>Bitácora</strong><span class="detalle">Registro de lo que hace cada usuario, con filtros y descarga.</span></span>
+                <i class="bi bi-chevron-right flecha"></i>
+            </a>
+        </li>
+        <li sec:authorize="hasRole('ADMINISTRADOR')">
+            <a th:href="@{/respaldos}">
+                <span class="icono"><i class="bi bi-hdd-network"></i></span>
+                <span><strong>Respaldos</strong><span class="detalle">Respaldo programado de la base de datos y restauración.</span></span>
+                <i class="bi bi-chevron-right flecha"></i>
+            </a>
+        </li>
+        <li sec:authorize="hasRole('ADMINISTRADOR')">
+            <a th:href="@{/prediccion}">
+                <span class="icono"><i class="bi bi-cpu"></i></span>
+                <span><strong>Modelo de predicción</strong><span class="detalle">Reentrena el modelo con el historial de ventas y revisa su precisión.</span></span>
                 <i class="bi bi-chevron-right flecha"></i>
             </a>
         </li>

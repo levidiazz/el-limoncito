@@ -1,0 +1,94 @@
+package mx.ellimoncito.controlador;
+
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
+import mx.ellimoncito.exportacion.PdfTabla;
+import mx.ellimoncito.exportacion.XlsxEscritor;
+import mx.ellimoncito.modelo.Bitacora;
+import mx.ellimoncito.servicio.BitacoraServicio;
+import mx.ellimoncito.servicio.ModuloBitacora;
+import mx.ellimoncito.servicio.UsuarioServicio;
+import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+
+@Controller
+@RequestMapping("/bitacora")
+public class BitacoraControlador {
+
+    private static final int TAMANO_PAGINA = 40;
+    private static final int LIMITE_EXPORTACION = 5000;
+    private static final DateTimeFormatter FECHA_HORA = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
+    private static final DateTimeFormatter FECHA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
+    private final BitacoraServicio bitacoraServicio;
+    private final UsuarioServicio usuarioServicio;
+
+    public BitacoraControlador(BitacoraServicio bitacoraServicio, UsuarioServicio usuarioServicio) {
+        this.bitacoraServicio = bitacoraServicio;
+        this.usuarioServicio = usuarioServicio;
+    }
+
+    @GetMapping
+    public String lista(@RequestParam(required = false) Integer idUsuario,
+                        @RequestParam(required = false) String modulo,
+                        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate desde,
+                        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate hasta,
+                        @RequestParam(defaultValue = "0") int pagina, Model modelo) {
+        int actual = Math.max(pagina, 0);
+        long total = bitacoraServicio.contar(idUsuario, modulo, desde, hasta);
+        modelo.addAttribute("registros", bitacoraServicio.buscar(idUsuario, modulo, desde, hasta, actual, TAMANO_PAGINA));
+        modelo.addAttribute("total", total);
+        modelo.addAttribute("pagina", actual);
+        modelo.addAttribute("paginas", Math.max(1, (int) Math.ceil(total / (double) TAMANO_PAGINA)));
+        modelo.addAttribute("usuarios", usuarioServicio.listar(""));
+        modelo.addAttribute("modulos", ModuloBitacora.MODULOS);
+        modelo.addAttribute("idUsuario", idUsuario);
+        modelo.addAttribute("modulo", modulo == null ? "" : modulo);
+        modelo.addAttribute("desde", desde);
+        modelo.addAttribute("hasta", hasta);
+        return "bitacora/lista";
+    }
+
+    @GetMapping("/exportar")
+    public ResponseEntity<byte[]> exportar(@RequestParam String formato,
+                                           @RequestParam(required = false) Integer idUsuario,
+                                           @RequestParam(required = false) String modulo,
+                                           @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate desde,
+                                           @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate hasta) {
+        List<Bitacora> registros = bitacoraServicio.buscar(idUsuario, modulo, desde, hasta, 0, LIMITE_EXPORTACION);
+        List<String> columnas = List.of("Fecha y hora", "Usuario", "Módulo", "Acción", "Detalle");
+        if ("xlsx".equals(formato)) {
+            List<List<Object>> filas = registros.stream()
+                    .map(b -> List.<Object>of(b.getFechaHora().format(FECHA_HORA), b.getUsuario().getUsuario(),
+                            b.getModuloLegible(), b.getAccion(), b.getDetalle() == null ? "" : b.getDetalle()))
+                    .toList();
+            byte[] contenido = new XlsxEscritor().hoja("Bitácora", columnas, filas).generar();
+            return descarga(contenido, "bitacora.xlsx",
+                    MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"));
+        }
+        List<List<String>> filas = registros.stream()
+                .map(b -> PdfTabla.fila(b.getFechaHora().format(FECHA_HORA), b.getUsuario().getUsuario(),
+                        b.getModuloLegible(), b.getAccion(), b.getDetalle() == null ? "" : b.getDetalle()))
+                .toList();
+        String periodo = "Periodo: " + (desde == null ? "inicio" : desde.format(FECHA)) + " a "
+                + (hasta == null ? "hoy" : hasta.format(FECHA)) + " · " + registros.size() + " registros";
+        byte[] contenido = new PdfTabla("Bitácora del sistema", List.of(periodo), true)
+                .tabla(columnas, filas, new float[]{2.2f, 1.4f, 1.6f, 2.2f, 6f}, null).generar();
+        return descarga(contenido, "bitacora.pdf", MediaType.APPLICATION_PDF);
+    }
+
+    private ResponseEntity<byte[]> descarga(byte[] contenido, String nombre, MediaType tipo) {
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + nombre + "\"")
+                .contentType(tipo)
+                .body(contenido);
+    }
+}

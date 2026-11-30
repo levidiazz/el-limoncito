@@ -47,7 +47,6 @@
                     <thead>
                     <tr>
                         <th>Producto</th>
-                        <th class="text-end">Existencia</th>
                         <th class="text-end">Menudeo</th>
                         <th class="text-end">Mayoreo</th>
                         <th></th>
@@ -59,7 +58,6 @@
                             <span class="fw-semibold" th:text="${r.producto.nombre}"></span>
                             <small class="text-muted d-block" th:text="${r.producto.presentacion + ' · ' + r.producto.codigoBarras}"></small>
                         </td>
-                        <td class="text-end" th:classappend="${r.existencia == 0} ? 'cifra-alerta'" th:text="${r.existencia}"></td>
                         <td class="text-end" th:text="${'$' + #numbers.formatDecimal(r.producto.precioMenudeo, 1, 'COMMA', 2, 'POINT')}"></td>
                         <td class="text-end">
                             <span th:text="${'$' + #numbers.formatDecimal(r.producto.precioMayoreo, 1, 'COMMA', 2, 'POINT')}"></span>
@@ -70,12 +68,12 @@
                                 <input type="hidden" name="idProducto" th:value="${r.producto.id}">
                                 <input class="form-control form-control-sm" style="width: 4.5rem" name="cantidad" type="number"
                                        min="1" value="1" aria-label="Cantidad">
-                                <button class="btn btn-sm btn-outline-secondary" type="submit" th:disabled="${r.existencia == 0}">Agregar</button>
+                                <button class="btn btn-sm btn-outline-secondary" type="submit">Agregar</button>
                             </form>
                         </td>
                     </tr>
                     <tr th:if="${productos.isEmpty()}">
-                        <td colspan="5" class="text-center text-muted py-4">No hay productos que coincidan.</td>
+                        <td colspan="4" class="text-center text-muted py-4">No hay productos que coincidan.</td>
                     </tr>
                     </tbody>
                 </table>

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/plantilla :: cabecera('Sugerencias de pedido')}"></head>
+<body>
+<nav th:replace="~{fragmentos/plantilla :: menu}"></nav>
+<main class="container">
+    <div th:replace="~{fragmentos/plantilla :: mensajes}"></div>
+    <div class="encabezado-pagina">
+        <div>
+            <h1 class="h4">Sugerencias de pedido</h1>
+            <p>Lo que falta para cubrir la demanda estimada de la semana más el stock mínimo. La decisión de compra es tuya.</p>
+        </div>
+        <div class="acciones">
+            <form th:action="@{/sugerencias/generar}" method="post"
+                  data-confirmar="Se reemplazarán las sugerencias pendientes por unas nuevas. ¿Continuar?">
+                <button class="btn btn-principal" type="submit"><i class="bi bi-lightbulb me-1"></i>Generar sugerencias</button>
+            </form>
+        </div>
+    </div>
+
+    <h2 class="titulo-seccion">Por decidir</h2>
+    <div class="panel text-muted" th:if="${pendientes.isEmpty()}">No hay sugerencias pendientes. Genera la predicción y después las sugerencias.</div>
+    <div class="panel table-responsive mb-3" th:each="grupo : ${pendientes}">
+        <h3 class="h6" th:text="${#strings.substringBefore(grupo.key, '|')}">Proveedor</h3>
+        <table class="table align-middle mb-0">
+            <thead>
+            <tr>
+                <th>Producto</th>
+                <th class="cifra-derecha">Demanda semana</th>
+                <th class="cifra-derecha">Existencia</th>
+                <th class="cifra-derecha">Mínimo</th>
+                <th class="cifra-derecha">Sugerido</th>
+                <th class="text-end">Decisión</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="s : ${grupo.value}">
+                <td th:text="${s.producto}"></td>
+                <td class="cifra-derecha" th:text="${#numbers.formatDecimal(s.demandaSemana, 1, 1)}"></td>
+                <td class="cifra-derecha" th:text="${s.existenciaActual}"></td>
+                <td class="cifra-derecha" th:text="${s.stockMinimo}"></td>
+                <td class="cifra-derecha fw-semibold" th:text="${s.cantidadSugerida}"></td>
+                <td class="text-end">
+                    <form class="d-inline-flex gap-2 align-items-center" th:action="@{/sugerencias/{id}/aceptar(id=${s.id})}" method="post">
+                        <input class="form-control form-control-sm" style="width: 5rem" type="number" min="1" name="cantidad"
+                               th:value="${s.cantidadSugerida}" aria-label="Cantidad final">
+                        <button class="btn btn-sm btn-principal" type="submit">Aceptar</button>
+                    </form>
+                    <form class="d-inline" th:action="@{/sugerencias/{id}/descartar(id=${s.id})}" method="post">
+                        <button class="btn btn-sm btn-outline-danger" type="submit">Descartar</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <h2 class="titulo-seccion" th:if="${!aceptadas.isEmpty()}">Pedidos aceptados</h2>
+    <div class="panel table-responsive mb-3" th:each="grupo : ${aceptadas}">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <h3 class="h6 mb-0" th:text="${#strings.substringBefore(grupo.key, '|')}">Proveedor</h3>
+            <a class="btn btn-sm btn-outline-secondary" th:href="@{/sugerencias/pedido/{id}(id=${#strings.substringAfter(grupo.key, '|')})}"><i class="bi bi-filetype-pdf me-1"></i>Exportar pedido</a>
+        </div>
+        <table class="table align-middle mb-0">
+            <thead><tr><th>Producto</th><th class="cifra-derecha">Sugerido</th><th class="cifra-derecha">Cantidad a pedir</th></tr></thead>
+            <tbody>
+            <tr th:each="s : ${grupo.value}">
+                <td th:text="${s.producto}"></td>
+                <td class="cifra-derecha" th:text="${s.cantidadSugerida}"></td>
+                <td class="cifra-derecha fw-semibold" th:text="${s.cantidadFinal}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+<th:block th:replace="~{fragmentos/plantilla :: scripts}"></th:block>
+</body>
+</html>

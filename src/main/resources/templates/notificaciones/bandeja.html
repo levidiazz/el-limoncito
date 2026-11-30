@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/plantilla :: cabecera('Notificaciones')}"></head>
+<body>
+<nav th:replace="~{fragmentos/plantilla :: menu}"></nav>
+<main class="container" style="max-width: 56rem;">
+    <div th:replace="~{fragmentos/plantilla :: mensajes}"></div>
+    <div class="encabezado-pagina">
+        <div>
+            <h1 class="h4">Notificaciones</h1>
+            <p th:if="${obligatoria}">Lee estos avisos antes de continuar: se generaron mientras no estabas en el sistema o hace poco, y requieren tu atención para decidir.</p>
+            <p th:unless="${obligatoria}">Avisos del sistema para tu rol. Llegan en tiempo real mientras trabajas.</p>
+        </div>
+        <div class="acciones" th:if="${!noLeidas.isEmpty()}">
+            <form th:action="@{/notificaciones/leer-todas}" method="post">
+                <button class="btn btn-principal" type="submit">
+                    <i class="bi bi-check2-all me-1"></i><span th:text="${obligatoria} ? 'Ya los leí, continuar' : 'Marcar todas como leídas'">Marcar</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="alert alert-warning" th:if="${obligatoria}" role="alert">
+        <i class="bi bi-exclamation-triangle me-1"></i>
+        Hay <strong th:text="${noLeidas.size()}">0</strong> notificaciones sin leer. El resto del sistema se habilita al marcarlas como leídas.
+    </div>
+
+    <h2 class="titulo-seccion">Sin leer</h2>
+    <ul class="panel sin-relleno lista-notificaciones" th:if="${!noLeidas.isEmpty()}">
+        <li th:each="n : ${noLeidas}" class="notificacion-nueva">
+            <span class="icono"><i class="bi" th:classappend="${n.icono}"></i></span>
+            <div class="cuerpo">
+                <strong th:text="${n.titulo}">Título</strong>
+                <span class="detalle" th:text="${n.mensaje}">Mensaje</span>
+                <small class="text-muted" th:text="${#temporals.format(n.fechaHora, 'dd/MM/yyyy HH:mm')}">fecha</small>
+            </div>
+            <div class="acciones-notificacion">
+                <a class="btn btn-sm btn-outline-secondary" th:if="${n.enlace != null and !obligatoria}" th:href="@{${n.enlace}}">Ver</a>
+                <form th:action="@{/notificaciones/{id}/leer(id=${n.id})}" method="post">
+                    <button class="btn btn-sm btn-outline-success" type="submit"><i class="bi bi-check2 me-1"></i>Leída</button>
+                </form>
+            </div>
+        </li>
+    </ul>
+    <div class="panel text-muted" th:if="${noLeidas.isEmpty()}">No tienes notificaciones pendientes.</div>
+
+    <h2 class="titulo-seccion" th:if="${!historial.isEmpty()}">Leídas recientemente</h2>
+    <ul class="panel sin-relleno lista-notificaciones" th:if="${!historial.isEmpty()}">
+        <li th:each="n : ${historial}">
+            <span class="icono apagado"><i class="bi" th:classappend="${n.icono}"></i></span>
+            <div class="cuerpo">
+                <strong th:text="${n.titulo}">Título</strong>
+                <span class="detalle" th:text="${n.mensaje}">Mensaje</span>
+                <small class="text-muted" th:text="${#temporals.format(n.fechaHora, 'dd/MM/yyyy HH:mm')}">fecha</small>
+            </div>
+        </li>
+    </ul>
+</main>
+<th:block th:replace="~{fragmentos/plantilla :: scripts}"></th:block>
+</body>
+</html>

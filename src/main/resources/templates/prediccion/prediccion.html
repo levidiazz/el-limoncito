@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragmentos/plantilla :: cabecera('Predicción de ventas')}"></head>
+<body>
+<nav th:replace="~{fragmentos/plantilla :: menu}"></nav>
+<main class="container">
+    <div th:replace="~{fragmentos/plantilla :: mensajes}"></div>
+    <div class="encabezado-pagina">
+        <div>
+            <h1 class="h4">Predicción de ventas</h1>
+            <p>Demanda estimada por producto para los próximos 7 días, junto a las ventas reales.</p>
+        </div>
+        <div class="acciones">
+            <form th:action="@{/prediccion/generar}" method="post" th:if="${vista.modelo.isPresent()}">
+                <button class="btn btn-principal" type="submit"><i class="bi bi-magic me-1"></i>Generar predicción</button>
+            </form>
+            <form th:action="@{/prediccion/reentrenar}" method="post" sec:authorize="hasRole('ADMINISTRADOR')"
+                  data-confirmar="El reentrenamiento compara los modelos con las ventas actuales y puede tardar un minuto. ¿Continuar?">
+                <button class="btn btn-outline-secondary" type="submit"><i class="bi bi-cpu me-1"></i>Reentrenar modelo</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="tarjetas-panel">
+        <div class="tarjeta-dato">
+            <div class="etiqueta">Modelo activo</div>
+            <div class="valor fs-5" th:text="${vista.modelo.isPresent() ? vista.modelo.get().algoritmo : 'Sin entrenar'}">modelo</div>
+            <small class="text-muted" th:if="${vista.modelo.isPresent()}" th:text="${'Versión ' + vista.modelo.get().version}"></small>
+        </div>
+        <div class="tarjeta-dato">
+            <div class="etiqueta">Precisión (MAE)</div>
+            <div class="valor" th:text="${vista.modelo.isPresent() and vista.modelo.get().mae != null ? #numbers.formatDecimal(vista.modelo.get().mae, 1, 2) : '—'}">0</div>
+            <small class="text-muted">Error medio en unidades por producto y día. Menor es mejor.</small>
+        </div>
+        <div class="tarjeta-dato">
+            <div class="etiqueta">Última predicción</div>
+            <div class="valor fs-5" th:text="${vista.ultimaGeneracion.isPresent() ? #temporals.format(vista.ultimaGeneracion.get(), 'dd/MM/yyyy HH:mm') : 'Aún no se genera'}">fecha</div>
+        </div>
+    </div>
+
+    <div class="alert alert-info" th:if="${vista.modelo.isEmpty()}">
+        <span sec:authorize="hasRole('ADMINISTRADOR')">Todavía no hay un modelo entrenado. Pulsa «Reentrenar modelo» para entrenarlo con el historial de ventas.</span>
+        <span sec:authorize="!hasRole('ADMINISTRADOR')">Todavía no hay un modelo entrenado. Pide al administrador que reentrene el modelo con el historial de ventas.</span>
+    </div>
+    <div class="alert alert-info" th:if="${vista.modelo.isPresent() and vista.productos.isEmpty()}">
+        Hay un modelo activo, pero aún no se genera la predicción. Usa el botón «Generar predicción».
+    </div>
+
+    <th:block th:if="${!vista.productos.isEmpty()}">
+        <form class="barra-herramientas" th:action="@{/prediccion}" method="get">
+            <select class="form-select" style="max-width: 24rem" name="idProducto" aria-label="Producto" onchange="this.form.submit()">
+                <option th:each="p : ${vista.productos}" th:value="${p.id}" th:text="${p.nombre}" th:selected="${p.id == idProducto}"></option>
+            </select>
+        </form>
+        <div class="panel mb-3">
+            <div class="grafica-caja"><canvas id="graficaPrediccion" role="img" aria-label="Ventas reales y estimadas"></canvas></div>
+        </div>
+        <div class="panel table-responsive mb-4">
+            <table class="table align-middle mb-0">
+                <thead><tr><th>Fecha estimada</th><th class="cifra-derecha">Unidades estimadas</th><th class="cifra-derecha">Rango probable</th></tr></thead>
+                <tbody>
+                <tr th:each="e : ${estimados}">
+                    <td th:text="${#temporals.format(e.fecha, 'EEEE dd/MM/yyyy')}"></td>
+                    <td class="cifra-derecha fw-semibold" th:text="${#numbers.formatDecimal(e.estimado, 1, 1)}"></td>
+                    <td class="cifra-derecha" th:text="${#numbers.formatDecimal(e.inferior, 1, 1) + ' a ' + #numbers.formatDecimal(e.superior, 1, 1)}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </th:block>
+
+    <h2 class="titulo-seccion" th:if="${!vista.historial.isEmpty()}">Versiones del modelo</h2>
+    <div class="panel table-responsive" th:if="${!vista.historial.isEmpty()}">
+        <table class="table align-middle mb-0">
+            <thead><tr><th>Versión</th><th>Algoritmo</th><th>Entrenado</th><th>Datos usados</th><th class="cifra-derecha">MAE</th><th>Estado</th></tr></thead>
+            <tbody>
+            <tr th:each="m : ${vista.historial}">
+                <td th:text="${m.version}"></td>
+                <td th:text="${m.algoritmo}"></td>
+                <td th:text="${#temporals.format(m.fechaEntrenamiento, 'dd/MM/yyyy HH:mm')}"></td>
+                <td th:text="${#temporals.format(m.datosDesde, 'dd/MM/yyyy') + ' a ' + #temporals.format(m.datosHasta, 'dd/MM/yyyy')}"></td>
+                <td class="cifra-derecha" th:text="${m.mae != null ? #numbers.formatDecimal(m.mae, 1, 2) : '—'}"></td>
+                <td><span class="badge text-bg-success" th:if="${m.activo}">Activo</span><span class="badge text-bg-secondary" th:unless="${m.activo}">Anterior</span></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+<th:block th:replace="~{fragmentos/plantilla :: scripts}"></th:block>
+<th:block th:if="${!vista.productos.isEmpty()}">
+    <script th:src="@{/js/chart.umd.min.js}"></script>
+    <script th:inline="javascript">
+        var etiquetas = /*[[${etiquetas}]]*/ [];
+        var reales = /*[[${valoresReales}]]*/ [];
+        var estimados = /*[[${valoresEstimados}]]*/ [];
+        new Chart(document.getElementById("graficaPrediccion"), {
+            type: "line",
+            data: {
+                labels: etiquetas,
+                datasets: [
+                    { label: "Ventas reales", data: reales, borderColor: "#2a5420", backgroundColor: "#2a5420", tension: 0.25, spanGaps: false },
+                    { label: "Estimado", data: estimados, borderColor: "#d8c830", backgroundColor: "#d8c830", borderDash: [6, 4], tension: 0.25, spanGaps: false }
+                ]
+            },
+            options: { maintainAspectRatio: false, scales: { y: { beginAtZero: true, title: { display: true, text: "Unidades" } } } }
+        });
+    </script>
+</th:block>
+</body>
+</html>

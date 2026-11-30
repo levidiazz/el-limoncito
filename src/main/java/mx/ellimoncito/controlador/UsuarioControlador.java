@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
@@ -30,6 +31,13 @@ public class UsuarioControlador {
         modelo.addAttribute("usuarios", usuarioServicio.listar(texto));
         modelo.addAttribute("texto", texto);
         return "usuarios/lista";
+    }
+
+    @GetMapping("/disponible")
+    @ResponseBody
+    public java.util.Map<String, Object> disponible(@RequestParam String usuario,
+                                                    @RequestParam(required = false) Integer id) {
+        return java.util.Map.of("disponible", usuarioServicio.usuarioDisponible(usuario, id));
     }
 
     @GetMapping("/nuevo")
@@ -91,7 +99,7 @@ public class UsuarioControlador {
 
     @PostMapping("/{id}/baja")
     public String baja(@PathVariable Integer id, RedirectAttributes mensajes) {
-        return ejecutar(() -> usuarioServicio.darDeBaja(id), "Usuario dado de baja.", mensajes);
+        return ejecutar(() -> usuarioServicio.darDeBaja(id), "Usuario eliminado.", mensajes);
     }
 
     @PostMapping("/{id}/reactivar")

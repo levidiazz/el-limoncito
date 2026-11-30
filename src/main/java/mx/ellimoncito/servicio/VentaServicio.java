@@ -109,7 +109,7 @@ public class VentaServicio {
         List<Lote> lotes = lotePepsRepositorio.lotesEnOrdenPeps(linea.producto().getId());
         long disponible = lotes.stream().mapToLong(Lote::getCantidadDisponible).sum();
         if (pendiente > disponible) {
-            throw new ReglaNegocioException("Solo hay " + disponible + " unidades de " + linea.producto().getNombre() + ".");
+            throw new ReglaNegocioException("No hay existencia suficiente de " + linea.producto().getNombre() + " para esa cantidad.");
         }
         for (Lote lote : lotes) {
             if (pendiente == 0) {

@@ -9,6 +9,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import java.time.LocalDateTime;
+import mx.ellimoncito.servicio.ModuloBitacora;
 
 @Entity
 @Table(name = "bitacora")
@@ -25,6 +26,9 @@ public class Bitacora {
 
     @Column(nullable = false, length = 50)
     private String accion;
+
+    @Column(nullable = false, length = 30)
+    private String modulo = "SISTEMA";
 
     @Column(columnDefinition = "TEXT")
     private String detalle;
@@ -54,6 +58,18 @@ public class Bitacora {
 
     public void setAccion(String accion) {
         this.accion = accion;
+    }
+
+    public String getModulo() {
+        return modulo;
+    }
+
+    public void setModulo(String modulo) {
+        this.modulo = modulo;
+    }
+
+    public String getModuloLegible() {
+        return ModuloBitacora.legible(modulo);
     }
 
     public String getDetalle() {

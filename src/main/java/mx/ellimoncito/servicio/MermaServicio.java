@@ -26,10 +26,15 @@ public class MermaServicio {
     private final ProductoRepositorio productoRepositorio;
     private final UsuarioActualServicio usuarioActualServicio;
     private final BitacoraServicio bitacoraServicio;
+    private final NotificacionServicio notificacionServicio;
+    private final AlertaInventarioServicio alertaInventarioServicio;
 
     public MermaServicio(MermaRepositorio mermaRepositorio, LotePepsRepositorio lotePepsRepositorio,
                          ProductoRepositorio productoRepositorio, UsuarioActualServicio usuarioActualServicio,
-                         BitacoraServicio bitacoraServicio) {
+                         BitacoraServicio bitacoraServicio, NotificacionServicio notificacionServicio,
+                         AlertaInventarioServicio alertaInventarioServicio) {
+        this.notificacionServicio = notificacionServicio;
+        this.alertaInventarioServicio = alertaInventarioServicio;
         this.mermaRepositorio = mermaRepositorio;
         this.lotePepsRepositorio = lotePepsRepositorio;
         this.productoRepositorio = productoRepositorio;
@@ -79,6 +84,10 @@ public class MermaServicio {
         }
         bitacoraServicio.registrar("MERMA_ALTA",
                 "Merma de " + formulario.getCantidad() + " de " + producto.getNombre() + ". Motivo: " + formulario.getMotivo() + ".");
+        notificacionServicio.enviar(NotificacionServicio.GERENTE, "MERMA", "Merma registrada",
+                "Almacén registró una merma de " + formulario.getCantidad() + " de " + producto.getNombre()
+                        + ". Motivo: " + formulario.getMotivo() + ".", "/mermas");
+        alertaInventarioServicio.revisar(producto);
     }
 
     @Transactional

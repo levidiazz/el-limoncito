@@ -7,6 +7,7 @@ import mx.ellimoncito.modelo.DetalleVenta;
 import mx.ellimoncito.modelo.Venta;
 import mx.ellimoncito.repositorio.ComprobanteRepositorio;
 import mx.ellimoncito.repositorio.DetalleVentaRepositorio;
+import mx.ellimoncito.repositorio.VentaRepositorio;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,11 +22,14 @@ public class ComprobanteServicio {
 
     private final ComprobanteRepositorio comprobanteRepositorio;
     private final DetalleVentaRepositorio detalleVentaRepositorio;
+    private final VentaRepositorio ventaRepositorio;
 
     public ComprobanteServicio(ComprobanteRepositorio comprobanteRepositorio,
-                               DetalleVentaRepositorio detalleVentaRepositorio) {
+                               DetalleVentaRepositorio detalleVentaRepositorio,
+                               VentaRepositorio ventaRepositorio) {
         this.comprobanteRepositorio = comprobanteRepositorio;
         this.detalleVentaRepositorio = detalleVentaRepositorio;
+        this.ventaRepositorio = ventaRepositorio;
     }
 
     @EventListener
@@ -43,9 +47,11 @@ public class ComprobanteServicio {
         return comprobanteRepositorio.save(comprobante);
     }
 
+    @Transactional
     public ComprobanteVista consultar(Integer idVenta) {
         Comprobante comprobante = comprobanteRepositorio.findByVentaId(idVenta)
-                .orElseThrow(() -> new ReglaNegocioException("La venta no tiene comprobante."));
+                .orElseGet(() -> emitir(ventaRepositorio.findById(idVenta)
+                        .orElseThrow(() -> new ReglaNegocioException("La venta no existe."))));
         Venta venta = comprobante.getVenta();
         return new ComprobanteVista(comprobante, venta, detalleVentaRepositorio.findByVentaIdOrderByIdAsc(idVenta));
     }

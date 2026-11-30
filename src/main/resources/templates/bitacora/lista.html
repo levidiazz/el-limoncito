@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/plantilla :: cabecera('Bitácora')}"></head>
+<body>
+<nav th:replace="~{fragmentos/plantilla :: menu}"></nav>
+<main class="container">
+    <div th:replace="~{fragmentos/plantilla :: mensajes}"></div>
+    <div class="encabezado-pagina">
+        <div>
+            <h1 class="h4">Bitácora del sistema</h1>
+            <p th:text="${total + ' registros con los filtros actuales'}">0 registros</p>
+        </div>
+        <div class="acciones">
+            <a class="btn btn-outline-secondary"
+               th:href="@{/bitacora/exportar(formato='pdf', idUsuario=${idUsuario}, modulo=${modulo}, desde=${desde}, hasta=${hasta})}"><i class="bi bi-filetype-pdf me-1"></i>PDF</a>
+            <a class="btn btn-outline-secondary"
+               th:href="@{/bitacora/exportar(formato='xlsx', idUsuario=${idUsuario}, modulo=${modulo}, desde=${desde}, hasta=${hasta})}"><i class="bi bi-file-earmark-excel me-1"></i>Excel</a>
+        </div>
+    </div>
+    <form class="barra-herramientas" th:action="@{/bitacora}" method="get">
+        <select class="form-select" style="max-width: 15rem" name="idUsuario" aria-label="Usuario">
+            <option value="">Todos los usuarios</option>
+            <option th:each="u : ${usuarios}" th:value="${u.id}" th:text="${u.usuario + ' — ' + u.nombreCompleto}"
+                    th:selected="${u.id == idUsuario}"></option>
+        </select>
+        <select class="form-select" style="max-width: 13rem" name="modulo" aria-label="Módulo">
+            <option value="">Todos los módulos</option>
+            <option th:each="m : ${modulos}" th:value="${m.key}" th:text="${m.value}" th:selected="${m.key == modulo}"></option>
+        </select>
+        <input class="form-control" style="max-width: 10.5rem" type="date" name="desde" th:value="${desde}" aria-label="Desde">
+        <input class="form-control" style="max-width: 10.5rem" type="date" name="hasta" th:value="${hasta}" aria-label="Hasta">
+        <button class="btn btn-outline-secondary" type="submit"><i class="bi bi-funnel me-1"></i>Filtrar</button>
+        <a class="btn btn-link" th:href="@{/bitacora}">Limpiar</a>
+    </form>
+    <div class="panel table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+            <tr>
+                <th>Fecha y hora</th>
+                <th>Usuario</th>
+                <th>Módulo</th>
+                <th>Acción</th>
+                <th>Detalle</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="b : ${registros}">
+                <td class="text-nowrap" th:text="${#temporals.format(b.fechaHora, 'dd/MM/yyyy HH:mm:ss')}"></td>
+                <td th:text="${b.usuario.usuario}"></td>
+                <td th:text="${b.moduloLegible}"></td>
+                <td><span class="badge text-bg-light" th:text="${b.accion}"></span></td>
+                <td th:text="${b.detalle}"></td>
+            </tr>
+            <tr th:if="${registros.isEmpty()}">
+                <td colspan="5" class="text-center text-muted py-4">No hay registros con esos filtros.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+    <nav class="d-flex justify-content-between align-items-center mt-3" th:if="${paginas > 1}" aria-label="Paginación">
+        <a class="btn btn-outline-secondary btn-sm" th:classappend="${pagina == 0} ? 'disabled'"
+           th:href="@{/bitacora(pagina=${pagina - 1}, idUsuario=${idUsuario}, modulo=${modulo}, desde=${desde}, hasta=${hasta})}">Anterior</a>
+        <span class="text-muted" th:text="${'Página ' + (pagina + 1) + ' de ' + paginas}"></span>
+        <a class="btn btn-outline-secondary btn-sm" th:classappend="${pagina + 1 >= paginas} ? 'disabled'"
+           th:href="@{/bitacora(pagina=${pagina + 1}, idUsuario=${idUsuario}, modulo=${modulo}, desde=${desde}, hasta=${hasta})}">Siguiente</a>
+    </nav>
+</main>
+<th:block th:replace="~{fragmentos/plantilla :: scripts}"></th:block>
+</body>
+</html>

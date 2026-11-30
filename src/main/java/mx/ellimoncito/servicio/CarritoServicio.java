@@ -46,7 +46,7 @@ public class CarritoServicio {
         }
     }
 
-    public record ResultadoProducto(Producto producto, long existencia) {
+    public record ResultadoProducto(Producto producto) {
     }
 
     private final CarritoSesion carrito;
@@ -96,7 +96,7 @@ public class CarritoServicio {
         }
         return productoVentaRepositorio.buscarActivos(texto.trim()).stream()
                 .limit(LIMITE_BUSQUEDA)
-                .map(p -> new ResultadoProducto(p, lotePepsRepositorio.existenciaDe(p.getId())))
+                .map(ResultadoProducto::new)
                 .toList();
     }
 
@@ -163,7 +163,7 @@ public class CarritoServicio {
     private void validarExistencia(Producto producto, int cantidad) {
         long existencia = lotePepsRepositorio.existenciaDe(producto.getId());
         if (cantidad > existencia) {
-            throw new ReglaNegocioException("Solo hay " + existencia + " unidades de " + producto.getNombre() + ".");
+            throw new ReglaNegocioException("No hay existencia suficiente de " + producto.getNombre() + " para esa cantidad.");
         }
     }
 

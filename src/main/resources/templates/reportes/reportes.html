@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/plantilla :: cabecera('Reportes')}"></head>
+<body>
+<nav th:replace="~{fragmentos/plantilla :: menu}"></nav>
+<main class="container">
+    <div th:replace="~{fragmentos/plantilla :: mensajes}"></div>
+    <div class="encabezado-pagina">
+        <div>
+            <h1 class="h4">Reportes</h1>
+            <p>Ventas, inventario y mermas con los mismos datos en pantalla, PDF y Excel.</p>
+        </div>
+        <div class="acciones">
+            <a class="btn btn-outline-secondary" th:href="@{/reportes/exportar(tipo=${tipo}, formato='pdf', unidad=${unidad}, desde=${desde}, hasta=${hasta})}"><i class="bi bi-filetype-pdf me-1"></i>PDF</a>
+            <a class="btn btn-outline-secondary" th:href="@{/reportes/exportar(tipo=${tipo}, formato='xlsx', unidad=${unidad}, desde=${desde}, hasta=${hasta})}"><i class="bi bi-file-earmark-excel me-1"></i>Excel</a>
+        </div>
+    </div>
+    <ul class="nav nav-tabs mb-3">
+        <li class="nav-item"><a class="nav-link" th:classappend="${tipo != 'inventario'} ? 'active'" th:href="@{/reportes(tipo='ventas', unidad=${unidad}, desde=${desde}, hasta=${hasta})}">Ventas</a></li>
+        <li class="nav-item"><a class="nav-link" th:classappend="${tipo == 'inventario'} ? 'active'" th:href="@{/reportes(tipo='inventario', desde=${desde}, hasta=${hasta})}">Inventario, mermas y más vendidos</a></li>
+    </ul>
+    <form class="barra-herramientas" th:action="@{/reportes}" method="get">
+        <input type="hidden" name="tipo" th:value="${tipo}">
+        <select class="form-select" style="max-width: 11rem" name="unidad" aria-label="Agrupar por" th:if="${tipo != 'inventario'}">
+            <option value="day" th:selected="${unidad == 'day'}">Por día</option>
+            <option value="week" th:selected="${unidad == 'week'}">Por semana</option>
+            <option value="month" th:selected="${unidad == 'month'}">Por mes</option>
+        </select>
+        <input class="form-control" style="max-width: 10.5rem" type="date" name="desde" th:value="${desde}" aria-label="Desde" required>
+        <input class="form-control" style="max-width: 10.5rem" type="date" name="hasta" th:value="${hasta}" aria-label="Hasta" required>
+        <button class="btn btn-outline-secondary" type="submit"><i class="bi bi-funnel me-1"></i>Generar</button>
+    </form>
+
+    <th:block th:if="${tipo != 'inventario' and ventas != null}">
+        <div class="tarjetas-panel">
+            <div class="tarjeta-dato"><div class="etiqueta">Total vendido</div><div class="valor" th:text="${'$' + #numbers.formatDecimal(ventas.total, 1, 'COMMA', 2, 'POINT')}"></div></div>
+            <div class="tarjeta-dato"><div class="etiqueta">IVA del periodo</div><div class="valor" th:text="${'$' + #numbers.formatDecimal(ventas.iva, 1, 'COMMA', 2, 'POINT')}"></div></div>
+            <div class="tarjeta-dato"><div class="etiqueta">Ventas</div><div class="valor" th:text="${ventas.ventas}"></div></div>
+        </div>
+        <div class="panel mb-3">
+            <div class="grafica-caja"><canvas id="graficaVentas" role="img" aria-label="Ventas por periodo"></canvas></div>
+        </div>
+        <div class="panel table-responsive">
+            <table class="table align-middle mb-0">
+                <thead><tr><th>Periodo</th><th class="cifra-derecha">Ventas</th><th class="cifra-derecha">Subtotal</th><th class="cifra-derecha">IVA</th><th class="cifra-derecha">Depósitos</th><th class="cifra-derecha">Total</th></tr></thead>
+                <tbody>
+                <tr th:each="f : ${ventas.filas}">
+                    <td th:text="${#temporals.format(f.periodo, 'dd/MM/yyyy')}"></td>
+                    <td class="cifra-derecha" th:text="${f.ventas}"></td>
+                    <td class="cifra-derecha" th:text="${'$' + #numbers.formatDecimal(f.subtotal, 1, 'COMMA', 2, 'POINT')}"></td>
+                    <td class="cifra-derecha" th:text="${'$' + #numbers.formatDecimal(f.iva, 1, 'COMMA', 2, 'POINT')}"></td>
+                    <td class="cifra-derecha" th:text="${'$' + #numbers.formatDecimal(f.depositos, 1, 'COMMA', 2, 'POINT')}"></td>
+                    <td class="cifra-derecha fw-semibold" th:text="${'$' + #numbers.formatDecimal(f.total, 1, 'COMMA', 2, 'POINT')}"></td>
+                </tr>
+                <tr th:if="${ventas.filas.isEmpty()}"><td colspan="6" class="text-center text-muted py-4">No hay ventas en ese periodo.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </th:block>
+
+    <th:block th:if="${tipo == 'inventario' and inventario != null}">
+        <div class="tarjetas-panel">
+            <div class="tarjeta-dato"><div class="etiqueta">Valor del inventario al costo</div><div class="valor" th:text="${'$' + #numbers.formatDecimal(inventario.valorInventario, 1, 'COMMA', 2, 'POINT')}"></div></div>
+            <div class="tarjeta-dato"><div class="etiqueta">Costo de mermas del periodo</div><div class="valor" th:text="${'$' + #numbers.formatDecimal(inventario.costoMermas, 1, 'COMMA', 2, 'POINT')}"></div></div>
+        </div>
+        <h2 class="titulo-seccion">Existencias</h2>
+        <div class="panel table-responsive">
+            <table class="table align-middle mb-0">
+                <thead><tr><th>Código</th><th>Producto</th><th>Categoría</th><th class="cifra-derecha">Existencia</th><th class="cifra-derecha">Mínimo</th><th class="cifra-derecha">Valor al costo</th></tr></thead>
+                <tbody>
+                <tr th:each="e : ${inventario.existencias}">
+                    <td th:text="${e.codigo}"></td>
+                    <td th:text="${e.producto}"></td>
+                    <td th:text="${e.categoria}"></td>
+                    <td class="cifra-derecha" th:classappend="${e.bajoMinimo} ? 'cifra-alerta'" th:text="${e.existencia}"></td>
+                    <td class="cifra-derecha" th:text="${e.stockMinimo}"></td>
+                    <td class="cifra-derecha" th:text="${'$' + #numbers.formatDecimal(e.valorCosto, 1, 'COMMA', 2, 'POINT')}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <h2 class="titulo-seccion">Mermas del periodo</h2>
+        <div class="panel table-responsive">
+            <table class="table align-middle mb-0">
+                <thead><tr><th>Producto</th><th>Motivo</th><th class="cifra-derecha">Unidades</th><th class="cifra-derecha">Costo</th></tr></thead>
+                <tbody>
+                <tr th:each="m : ${inventario.mermas}">
+                    <td th:text="${m.producto}"></td><td th:text="${m.motivo}"></td>
+                    <td class="cifra-derecha" th:text="${m.unidades}"></td>
+                    <td class="cifra-derecha" th:text="${'$' + #numbers.formatDecimal(m.costo, 1, 'COMMA', 2, 'POINT')}"></td>
+                </tr>
+                <tr th:if="${inventario.mermas.isEmpty()}"><td colspan="4" class="text-center text-muted py-4">Sin mermas en el periodo.</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <h2 class="titulo-seccion">Los 10 productos más vendidos</h2>
+        <div class="panel table-responsive">
+            <table class="table align-middle mb-0">
+                <thead><tr><th>#</th><th>Producto</th><th class="cifra-derecha">Unidades</th><th class="cifra-derecha">Importe</th></tr></thead>
+                <tbody>
+                <tr th:each="v, fila : ${inventario.masVendidos}">
+                    <td th:text="${fila.count}"></td><td th:text="${v.producto}"></td>
+                    <td class="cifra-derecha" th:text="${v.unidades}"></td>
+                    <td class="cifra-derecha" th:text="${'$' + #numbers.formatDecimal(v.importe, 1, 'COMMA', 2, 'POINT')}"></td>
+                </tr>
+                <tr th:if="${inventario.masVendidos.isEmpty()}"><td colspan="4" class="text-center text-muted py-4">Sin ventas en el periodo.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </th:block>
+</main>
+<th:block th:replace="~{fragmentos/plantilla :: scripts}"></th:block>
+<th:block th:if="${tipo != 'inventario' and ventas != null}">
+    <script th:src="@{/js/chart.umd.min.js}"></script>
+    <script th:inline="javascript">
+        var etiquetas = /*[[${ventas.filas.![periodo.toString()]}]]*/ [];
+        var totales = /*[[${ventas.filas.![total]}]]*/ [];
+        new Chart(document.getElementById("graficaVentas"), {
+            type: etiquetas.length > 31 ? "line" : "bar",
+            data: { labels: etiquetas, datasets: [{ label: "Total ($)", data: totales, backgroundColor: "#3f8a2a", borderColor: "#3f8a2a", borderRadius: 3 }] },
+            options: { maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+        });
+    </script>
+</th:block>
+</body>
+</html>

@@ -11,6 +11,7 @@ public class UsuarioFormulario {
 
     @NotBlank(message = "El nombre completo es obligatorio.")
     @Size(max = 100, message = "El nombre admite máximo 100 caracteres.")
+    @Pattern(regexp = "^\\p{L}+(\\s\\p{L}+)*$", message = "El nombre solo admite letras y espacios, sin números ni caracteres especiales.")
     private String nombreCompleto;
 
     @NotBlank(message = "El usuario es obligatorio.")
@@ -22,6 +23,8 @@ public class UsuarioFormulario {
     private Integer idRol;
 
     private String contrasena;
+
+    private String confirmacion;
 
     public Integer getId() {
         return id;
@@ -61,5 +64,13 @@ public class UsuarioFormulario {
 
     public void setContrasena(String contrasena) {
         this.contrasena = contrasena;
+    }
+
+    public String getConfirmacion() {
+        return confirmacion;
+    }
+
+    public void setConfirmacion(String confirmacion) {
+        this.confirmacion = confirmacion;
     }
 }

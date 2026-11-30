@@ -38,22 +38,38 @@
         <a class="barra-enlace" th:href="@{/ventas}" sec:authorize="hasAnyRole('VENTAS','GERENTE_GENERAL')"><i class="bi bi-receipt"></i>Ventas y comprobantes</a>
         <a class="barra-enlace" th:href="@{/clientes}" sec:authorize="hasAnyRole('VENTAS','GERENTE_GENERAL')"><i class="bi bi-people"></i>Clientes</a>
         <a class="barra-enlace" th:href="@{/devoluciones}" sec:authorize="hasRole('VENTAS')"><i class="bi bi-arrow-return-left"></i>Devolución de envases</a>
+        <a class="barra-enlace" th:href="@{/autorizaciones}" sec:authorize="hasRole('GERENTE_GENERAL')"><i class="bi bi-patch-check"></i>Autorizar devoluciones</a>
 
-        <div class="barra-grupo" sec:authorize="hasAnyRole('GERENTE_GENERAL','VENTAS','ALMACEN')">Inventario</div>
-        <a class="barra-enlace" th:href="@{/existencias}" sec:authorize="hasAnyRole('GERENTE_GENERAL','VENTAS','ALMACEN')"><i class="bi bi-boxes"></i>Existencias</a>
+        <div class="barra-grupo" sec:authorize="hasAnyRole('GERENTE_GENERAL','ALMACEN')">Inventario</div>
+        <a class="barra-enlace" th:href="@{/existencias}" sec:authorize="hasAnyRole('GERENTE_GENERAL','ALMACEN')"><i class="bi bi-boxes"></i>Existencias</a>
         <a class="barra-enlace" th:href="@{/entradas}" sec:authorize="hasRole('ALMACEN')"><i class="bi bi-box-arrow-in-down"></i>Entradas de mercancía</a>
         <a class="barra-enlace" th:href="@{/mermas}" sec:authorize="hasRole('ALMACEN')"><i class="bi bi-trash3"></i>Mermas</a>
         <a class="barra-enlace" th:href="@{/envases}" sec:authorize="hasRole('ALMACEN')"><i class="bi bi-recycle"></i>Envases retornables</a>
 
-        <div class="barra-grupo" sec:authorize="hasRole('GERENTE_GENERAL')">Catálogo</div>
-        <a class="barra-enlace" th:href="@{/productos}" sec:authorize="hasRole('GERENTE_GENERAL')"><i class="bi bi-tag"></i>Productos y precios</a>
-        <a class="barra-enlace" th:href="@{/categorias}" sec:authorize="hasRole('GERENTE_GENERAL')"><i class="bi bi-diagram-3"></i>Categorías</a>
+        <div class="barra-grupo" sec:authorize="hasAnyRole('GERENTE_GENERAL','ALMACEN')">Catálogo</div>
+        <a class="barra-enlace" th:href="@{/productos}" sec:authorize="hasAnyRole('GERENTE_GENERAL','ALMACEN')"><i class="bi bi-tag"></i>Productos y precios</a>
+        <a class="barra-enlace" th:href="@{/categorias}" sec:authorize="hasAnyRole('GERENTE_GENERAL','ALMACEN')"><i class="bi bi-diagram-3"></i>Categorías</a>
         <a class="barra-enlace" th:href="@{/proveedores}" sec:authorize="hasRole('GERENTE_GENERAL')"><i class="bi bi-truck"></i>Proveedores</a>
+
+        <div class="barra-grupo" sec:authorize="hasRole('GERENTE_GENERAL')">Análisis</div>
+        <a class="barra-enlace" th:href="@{/panel}" sec:authorize="hasRole('GERENTE_GENERAL')"><i class="bi bi-speedometer2"></i>Panel de control</a>
+        <a class="barra-enlace" th:href="@{/reportes}" sec:authorize="hasRole('GERENTE_GENERAL')"><i class="bi bi-file-earmark-bar-graph"></i>Reportes</a>
+        <a class="barra-enlace" th:href="@{/prediccion}" sec:authorize="hasRole('GERENTE_GENERAL')"><i class="bi bi-graph-up-arrow"></i>Predicción de ventas</a>
+        <a class="barra-enlace" th:href="@{/sugerencias}" sec:authorize="hasRole('GERENTE_GENERAL')"><i class="bi bi-lightbulb"></i>Sugerencias de pedido</a>
 
         <div class="barra-grupo" sec:authorize="hasRole('ADMINISTRADOR')">Administración</div>
         <a class="barra-enlace" th:href="@{/usuarios}" sec:authorize="hasRole('ADMINISTRADOR')"><i class="bi bi-person-gear"></i>Usuarios y roles</a>
+        <a class="barra-enlace" th:href="@{/bitacora}" sec:authorize="hasAnyRole('ADMINISTRADOR','GERENTE_GENERAL')"><i class="bi bi-journal-text"></i>Bitácora</a>
+        <a class="barra-enlace" th:href="@{/respaldos}" sec:authorize="hasRole('ADMINISTRADOR')"><i class="bi bi-hdd-network"></i>Respaldos</a>
+        <a class="barra-enlace" th:href="@{/prediccion}" sec:authorize="hasRole('ADMINISTRADOR')"><i class="bi bi-cpu"></i>Modelo de predicción</a>
 
         <div class="barra-usuario" sec:authorize="isAuthenticated()">
+            <a class="barra-enlace barra-notificaciones" th:href="@{/notificaciones}" id="enlaceNotificaciones"
+               th:attr="data-ultimo=${notifUltimoId}, data-url=@{/notificaciones/nuevas}">
+                <i class="bi bi-bell"></i>Notificaciones
+                <span class="insignia-notificaciones" id="insigniaNotificaciones" th:text="${notifPendientes}"
+                      th:classappend="${notifPendientes == null or notifPendientes == 0} ? 'oculto'">0</span>
+            </a>
             <span class="nombre" sec:authentication="name">usuario</span>
             <a class="barra-enlace" th:href="@{/cuenta/contrasena}"><i class="bi bi-key"></i>Cambiar contraseña</a>
             <form th:action="@{/logout}" method="post">
@@ -75,6 +91,7 @@
 </div>
 
 <th:block th:fragment="scripts">
+    <div class="contenedor-avisos" id="contenedorAvisos" aria-live="polite"></div>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script th:src="@{/js/app.js}"></script>
 </th:block>

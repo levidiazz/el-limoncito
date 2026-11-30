@@ -13,8 +13,6 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class UsuarioServicio {
 
-    private static final int LONGITUD_MINIMA = 8;
-
     private final UsuarioRepositorio usuarioRepositorio;
     private final RolRepositorio rolRepositorio;
     private final PasswordEncoder passwordEncoder;
@@ -40,6 +38,17 @@ public class UsuarioServicio {
         return rolRepositorio.findAllByOrderByNombreAsc();
     }
 
+    public boolean usuarioDisponible(String nombreUsuario, Integer idActual) {
+        String nombre = nombreUsuario == null ? "" : nombreUsuario.trim();
+        if (nombre.isEmpty()) {
+            return false;
+        }
+        if (idActual == null) {
+            return !usuarioRepositorio.existsByUsuarioIgnoreCase(nombre);
+        }
+        return !usuarioRepositorio.existsByUsuarioIgnoreCaseAndIdNot(nombre, idActual);
+    }
+
     public Usuario buscar(Integer id) {
         return usuarioRepositorio.findById(id)
                 .orElseThrow(() -> new ReglaNegocioException("El usuario no existe."));
@@ -57,7 +66,8 @@ public class UsuarioServicio {
 
     @Transactional
     public Usuario registrar(UsuarioFormulario formulario) {
-        validarContrasena(formulario.getContrasena());
+        PoliticaContrasena.validar(formulario.getContrasena());
+        PoliticaContrasena.validarConfirmacion(formulario.getContrasena(), formulario.getConfirmacion());
         String nombreUsuario = formulario.getUsuario().trim();
         if (usuarioRepositorio.existsByUsuarioIgnoreCase(nombreUsuario)) {
             throw new ReglaNegocioException("Ya existe un usuario con ese nombre de usuario.");
@@ -94,7 +104,8 @@ public class UsuarioServicio {
         usuario.setRol(nuevoRol);
         String contrasena = formulario.getContrasena();
         if (contrasena != null && !contrasena.isBlank()) {
-            validarContrasena(contrasena);
+            PoliticaContrasena.validar(contrasena);
+            PoliticaContrasena.validarConfirmacion(contrasena, formulario.getConfirmacion());
             usuario.setContrasenaHash(passwordEncoder.encode(contrasena));
         }
         Usuario guardado = usuarioRepositorio.save(usuario);
@@ -123,7 +134,7 @@ public class UsuarioServicio {
         }
         usuario.setActivo(false);
         usuarioRepositorio.save(usuario);
-        bitacoraServicio.registrar("USUARIO_BAJA", "Se dio de baja al usuario " + usuario.getUsuario() + ".");
+        bitacoraServicio.registrar("USUARIO_BAJA", "Se eliminó al usuario " + usuario.getUsuario() + " (baja lógica: su historial se conserva).");
     }
 
     @Transactional
@@ -138,9 +149,4 @@ public class UsuarioServicio {
         return rolRepositorio.findById(idRol).orElseThrow(() -> new ReglaNegocioException("El rol no existe."));
     }
 
-    private void validarContrasena(String contrasena) {
-        if (contrasena == null || contrasena.length() < LONGITUD_MINIMA) {
-            throw new ReglaNegocioException("La contraseña debe tener al menos " + LONGITUD_MINIMA + " caracteres.");
-        }
-    }
 }

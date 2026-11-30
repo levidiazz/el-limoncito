@@ -8,13 +8,47 @@
     <div class="encabezado-pagina">
         <div>
             <h1 class="h4">Devolución de envases</h1>
-            <p>Devoluciones registradas hoy, para cuadrar el efectivo de la caja.</p>
+            <p>Inicia la devolución y espera la autorización del gerente antes de reintegrar el depósito.</p>
         </div>
         <div class="acciones">
             <a class="btn btn-outline-secondary" th:href="@{/devoluciones/pendientes}">Envases pendientes por cliente</a>
-            <a class="btn btn-principal" th:href="@{/devoluciones/nueva}"><i class="bi bi-plus-lg me-1"></i>Registrar devolución</a>
+            <a class="btn btn-principal" th:href="@{/devoluciones/nueva}"><i class="bi bi-plus-lg me-1"></i>Solicitar devolución</a>
         </div>
     </div>
+    <h2 class="titulo-seccion">Mis solicitudes</h2>
+    <div class="panel table-responsive mb-4">
+        <table class="table align-middle mb-0">
+            <thead>
+            <tr>
+                <th>Solicitada</th>
+                <th>Cliente</th>
+                <th>Envase</th>
+                <th class="text-end">Cantidad</th>
+                <th class="text-end">Depósito</th>
+                <th>Estado</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="s : ${solicitudes}">
+                <td th:text="${#temporals.format(s.fechaSolicitud, 'dd/MM HH:mm')}"></td>
+                <td class="fw-semibold" th:text="${s.cliente.nombre}"></td>
+                <td th:text="${s.tipoEnvase.nombre}"></td>
+                <td class="text-end" th:text="${s.cantidad}"></td>
+                <td class="text-end" th:text="${'$' + #numbers.formatDecimal(s.tipoEnvase.valorDeposito * s.cantidad, 1, 'COMMA', 2, 'POINT')}"></td>
+                <td>
+                    <span th:if="${s.pendiente}" class="badge text-bg-warning">Esperando autorización</span>
+                    <span th:if="${s.autorizada}" class="badge text-bg-success">Autorizada: reintegra el depósito</span>
+                    <span th:if="${!s.pendiente and !s.autorizada}" class="badge text-bg-secondary">Rechazada</span>
+                    <small class="text-muted d-block" th:if="${s.motivoRechazo != null}" th:text="${s.motivoRechazo}"></small>
+                </td>
+            </tr>
+            <tr th:if="${solicitudes.isEmpty()}">
+                <td colspan="6" class="text-center text-muted py-4">Todavía no has solicitado devoluciones.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+    <h2 class="titulo-seccion">Devoluciones autorizadas hoy</h2>
     <div class="panel table-responsive">
         <table class="table table-hover align-middle">
             <thead>
@@ -25,8 +59,7 @@
                 <th>Tipo de envase</th>
                 <th class="text-end">Envases</th>
                 <th class="text-end">Importe devuelto</th>
-                <th>Registró</th>
-                <th></th>
+                <th>Solicitó</th>
             </tr>
             </thead>
             <tbody>
@@ -38,15 +71,9 @@
                 <td class="text-end" th:text="${d.movimiento.cantidad}"></td>
                 <td class="text-end" th:text="${'$' + #numbers.formatDecimal(d.movimiento.monto, 1, 'COMMA', 2, 'POINT')}"></td>
                 <td th:text="${d.movimiento.usuario.nombreCompleto}"></td>
-                <td class="col-acciones">
-                    <form class="d-inline" th:action="@{/devoluciones/{id}/cancelar(id=${d.movimiento.id})}" method="post"
-                          data-confirmar="¿Cancelar esta devolución? Se revierten el depósito y los envases.">
-                        <button class="btn btn-sm btn-outline-danger" type="submit">Cancelar</button>
-                    </form>
-                </td>
             </tr>
             <tr th:if="${devoluciones.isEmpty()}">
-                <td colspan="8" class="text-center text-muted py-4">Todavía no hay devoluciones hoy.</td>
+                <td colspan="7" class="text-center text-muted py-4">Todavía no hay devoluciones autorizadas hoy.</td>
             </tr>
             </tbody>
             <tfoot th:if="${!devoluciones.isEmpty()}">
@@ -54,7 +81,7 @@
                 <td></td>
                 <td colspan="4">Total reintegrado hoy</td>
                 <td class="text-end" th:text="${'$' + #numbers.formatDecimal(totalReintegrado, 1, 'COMMA', 2, 'POINT')}"></td>
-                <td colspan="2"></td>
+                <td></td>
             </tr>
             </tfoot>
         </table>

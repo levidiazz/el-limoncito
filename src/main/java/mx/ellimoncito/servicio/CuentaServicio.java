@@ -9,8 +9,6 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class CuentaServicio {
 
-    private static final int LONGITUD_MINIMA = 8;
-
     private final UsuarioActualServicio usuarioActualServicio;
     private final UsuarioRepositorio usuarioRepositorio;
     private final PasswordEncoder passwordEncoder;
@@ -30,12 +28,8 @@ public class CuentaServicio {
         if (actual == null || !passwordEncoder.matches(actual, usuario.getContrasenaHash())) {
             throw new ReglaNegocioException("La contraseña actual no es correcta.");
         }
-        if (nueva == null || nueva.length() < LONGITUD_MINIMA) {
-            throw new ReglaNegocioException("La nueva contraseña debe tener al menos " + LONGITUD_MINIMA + " caracteres.");
-        }
-        if (!nueva.equals(confirmacion)) {
-            throw new ReglaNegocioException("La confirmación no coincide con la nueva contraseña.");
-        }
+        PoliticaContrasena.validar(nueva);
+        PoliticaContrasena.validarConfirmacion(nueva, confirmacion);
         if (passwordEncoder.matches(nueva, usuario.getContrasenaHash())) {
             throw new ReglaNegocioException("La nueva contraseña debe ser distinta de la actual.");
         }
