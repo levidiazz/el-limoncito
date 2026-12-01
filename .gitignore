@@ -16,7 +16,7 @@ buildNumber.properties
 # JDT-specific (Eclipse Java Development Tools)
 .classpath
 
-respaldos/
+/respaldos/
 __pycache__/
 ia/.venv/
 .vscode/
