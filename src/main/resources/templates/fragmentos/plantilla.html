@@ -80,11 +80,11 @@
 </nav>
 
 <div th:fragment="mensajes">
-    <div th:if="${exito}" class="alert alert-success alert-dismissible fade show" role="alert">
+    <div th:if="${exito}" class="alert alert-success alert-dismissible fade show" role="alert" data-autocerrar="5000">
         <span th:text="${exito}"></span>
         <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
     </div>
-    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert" data-autocerrar="8000">
         <span th:text="${error}"></span>
         <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
     </div>

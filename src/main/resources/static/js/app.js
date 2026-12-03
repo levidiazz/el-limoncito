@@ -1,4 +1,25 @@
 document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll("[data-autocerrar]").forEach(function (aviso) {
+        var restante = parseInt(aviso.getAttribute("data-autocerrar"), 10) || 5000;
+        var inicio = 0;
+        var temporizador = null;
+        function cerrar() {
+            aviso.classList.add("aviso-saliendo");
+            setTimeout(function () {
+                aviso.remove();
+            }, 400);
+        }
+        function iniciar() {
+            inicio = Date.now();
+            temporizador = setTimeout(cerrar, restante);
+        }
+        aviso.addEventListener("mouseenter", function () {
+            clearTimeout(temporizador);
+            restante -= Date.now() - inicio;
+        });
+        aviso.addEventListener("mouseleave", iniciar);
+        iniciar();
+    });
     var ruta = window.location.pathname;
     var enlaces = document.querySelectorAll(".barra-cuerpo a.barra-enlace[href]");
     var mejor = null;

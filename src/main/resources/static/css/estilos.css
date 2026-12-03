@@ -1273,3 +1273,12 @@ main.container {
     text-align: right;
     font-variant-numeric: tabular-nums;
 }
+
+[data-autocerrar] {
+    transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+.aviso-saliendo {
+    opacity: 0;
+    transform: translateY(-6px);
+}

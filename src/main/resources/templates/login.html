@@ -22,10 +22,10 @@
             <h1>Iniciar sesión</h1>
             <p class="subtitulo">Ingresa con tu usuario y contraseña.</p>
             <form class="panel" th:action="@{/login}" method="post">
-                <div class="alert alert-danger" th:if="${param.error}">Usuario o contraseña incorrectos.</div>
-                <div class="alert alert-danger" th:if="${param.bloqueado}">La cuenta está bloqueada. Solicita al administrador que la desbloquee.</div>
-                <div class="alert alert-warning" th:if="${param.inactivo}">La cuenta está dada de baja.</div>
-                <div class="alert alert-success" th:if="${param.salida}">Cerraste sesión correctamente.</div>
+                <div class="alert alert-danger" th:if="${param.error}" data-autocerrar="8000">Usuario o contraseña incorrectos.</div>
+                <div class="alert alert-danger" th:if="${param.bloqueado}" data-autocerrar="8000">La cuenta está bloqueada. Solicita al administrador que la desbloquee.</div>
+                <div class="alert alert-warning" th:if="${param.inactivo}" data-autocerrar="8000">La cuenta está dada de baja.</div>
+                <div class="alert alert-success" th:if="${param.salida}" data-autocerrar="5000">Cerraste sesión correctamente.</div>
                 <div class="mb-3">
                     <label class="form-label" for="username">Usuario</label>
                     <input class="form-control" id="username" name="username" type="text" autocomplete="username" autofocus required>
