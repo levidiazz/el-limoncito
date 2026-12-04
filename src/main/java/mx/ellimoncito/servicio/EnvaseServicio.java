@@ -34,7 +34,7 @@ public class EnvaseServicio {
     }
 
     public List<MovimientoEnvase> ultimosMovimientos() {
-        return movimientoEnvaseRepositorio.findTop20ByOrderByFechaHoraDesc();
+        return movimientoEnvaseRepositorio.findTop500ByOrderByFechaHoraDesc();
     }
 
     public TipoEnvase buscar(Integer id) {

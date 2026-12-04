@@ -6,22 +6,22 @@
 <main class="container py-4" style="max-width: 560px;">
     <div th:replace="~{fragmentos/plantilla :: mensajes}"></div>
     <h1 class="h4 mb-3" th:text="${titulo}"></h1>
-    <form class="panel" th:action="@{${accion}}" th:object="${tipoEnvase}" method="post" novalidate>
+    <form data-registro class="panel" th:action="@{${accion}}" th:object="${tipoEnvase}" method="post" novalidate>
         <div class="mb-3">
             <label class="form-label" for="nombre">Nombre</label>
-            <input class="form-control" id="nombre" type="text" th:field="*{nombre}"
+            <input class="form-control" id="nombre" placeholder="Ej. Caja de refresco 24 botellas" required type="text" th:field="*{nombre}"
                    th:classappend="${#fields.hasErrors('nombre')} ? 'is-invalid'">
             <div class="invalid-feedback" th:errors="*{nombre}"></div>
         </div>
         <div class="mb-3">
             <label class="form-label" for="valorDeposito">Depósito por envase (MXN)</label>
-            <input class="form-control" id="valorDeposito" type="number" step="0.01" min="0.01" th:field="*{valorDeposito}"
+            <input class="form-control" id="valorDeposito" placeholder="Ej. 80.00" required type="number" step="0.01" min="0.01" th:field="*{valorDeposito}"
                    th:classappend="${#fields.hasErrors('valorDeposito')} ? 'is-invalid'">
             <div class="invalid-feedback" th:errors="*{valorDeposito}"></div>
         </div>
         <div class="d-flex gap-2">
             <button class="btn btn-principal" type="submit">Guardar</button>
-            <a class="btn btn-outline-secondary" th:href="@{/envases}">Cancelar</a>
+            <a class="btn btn-secundario" th:href="@{/envases}">Cancelar</a>
         </div>
     </form>
 </main>

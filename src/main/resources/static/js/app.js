@@ -191,3 +191,399 @@ document.addEventListener("DOMContentLoaded", function () {
         setInterval(consultar, 8000);
     }
 });
+
+(function () {
+    var TAMANOS = [10, 25, 50, 100];
+    var CLAVE = "limoncito.filasPorPagina";
+
+    function tamanoGuardado() {
+        try {
+            var valor = parseInt(window.localStorage.getItem(CLAVE), 10);
+            return TAMANOS.indexOf(valor) >= 0 ? valor : 10;
+        } catch (e) {
+            return 10;
+        }
+    }
+
+    function guardarTamano(valor) {
+        try {
+            window.localStorage.setItem(CLAVE, String(valor));
+        } catch (e) {
+        }
+    }
+
+    function esFilaMensaje(fila) {
+        return fila.cells.length === 1 && fila.cells[0].colSpan > 1;
+    }
+
+    function crearBoton(texto, etiqueta, deshabilitado, activo, accion) {
+        var boton = document.createElement("button");
+        boton.type = "button";
+        boton.className = "btn btn-sm " + (activo ? "btn-principal" : "btn-secundario");
+        boton.textContent = texto;
+        boton.setAttribute("aria-label", etiqueta);
+        if (activo) {
+            boton.setAttribute("aria-current", "page");
+        }
+        boton.disabled = deshabilitado;
+        boton.addEventListener("click", accion);
+        return boton;
+    }
+
+    function paginasVisibles(actual, total) {
+        var paginas = [];
+        var inicio = Math.max(1, actual - 2);
+        var fin = Math.min(total, actual + 2);
+        if (inicio > 1) {
+            paginas.push(1);
+            if (inicio > 2) {
+                paginas.push(null);
+            }
+        }
+        for (var i = inicio; i <= fin; i++) {
+            paginas.push(i);
+        }
+        if (fin < total) {
+            if (fin < total - 1) {
+                paginas.push(null);
+            }
+            paginas.push(total);
+        }
+        return paginas;
+    }
+
+    function crearSelector(valor, alCambiar) {
+        var etiqueta = document.createElement("label");
+        etiqueta.className = "paginador-tamano";
+        etiqueta.appendChild(document.createTextNode("Mostrar"));
+        var selector = document.createElement("select");
+        selector.className = "form-select form-select-sm";
+        selector.setAttribute("aria-label", "Registros por página");
+        TAMANOS.forEach(function (n) {
+            var opcion = document.createElement("option");
+            opcion.value = String(n);
+            opcion.textContent = String(n);
+            opcion.selected = n === valor;
+            selector.appendChild(opcion);
+        });
+        selector.addEventListener("change", function () {
+            alCambiar(parseInt(selector.value, 10));
+        });
+        etiqueta.appendChild(selector);
+        etiqueta.appendChild(document.createTextNode("por página"));
+        return etiqueta;
+    }
+
+    function paginarTabla(tabla) {
+        var filas = [];
+        var cuerpos = Array.prototype.filter.call(tabla.tBodies, function (cuerpo) {
+            return Array.prototype.some.call(cuerpo.rows, function (fila) {
+                return !esFilaMensaje(fila);
+            });
+        });
+        if (cuerpos.length > 1) {
+            filas = cuerpos;
+        } else {
+            cuerpos.forEach(function (cuerpo) {
+                Array.prototype.forEach.call(cuerpo.rows, function (fila) {
+                    if (!fila.classList.contains("collapse") && !esFilaMensaje(fila)) {
+                        filas.push(fila);
+                    }
+                });
+            });
+        }
+        if (filas.length === 0) {
+            return;
+        }
+        var colapsables = tabla.querySelectorAll("tbody tr.collapse");
+        var tamano = tamanoGuardado();
+        var pagina = 1;
+        var paginador = document.createElement("div");
+        paginador.className = "paginador";
+        var contenedor = tabla.parentElement.classList.contains("table-responsive") ? tabla.parentElement : tabla;
+        var panel = contenedor.parentElement;
+        if (panel && panel.classList.contains("panel") && panel.querySelectorAll("table").length === 1) {
+            contenedor = panel;
+        }
+        contenedor.insertAdjacentElement("afterend", paginador);
+
+        function pintar() {
+            var totalPaginas = Math.max(1, Math.ceil(filas.length / tamano));
+            pagina = Math.min(Math.max(pagina, 1), totalPaginas);
+            var desde = (pagina - 1) * tamano;
+            var hasta = Math.min(desde + tamano, filas.length);
+            filas.forEach(function (fila, i) {
+                fila.hidden = i < desde || i >= hasta;
+            });
+            Array.prototype.forEach.call(colapsables, function (fila) {
+                fila.classList.remove("show");
+            });
+            paginador.innerHTML = "";
+            paginador.appendChild(crearSelector(tamano, function (nuevo) {
+                tamano = nuevo;
+                guardarTamano(nuevo);
+                pagina = 1;
+                pintar();
+            }));
+            var info = document.createElement("span");
+            info.className = "paginador-info";
+            info.textContent = (desde + 1) + "–" + hasta + " de " + filas.length;
+            paginador.appendChild(info);
+            var botones = document.createElement("nav");
+            botones.className = "paginador-botones";
+            botones.setAttribute("aria-label", "Paginación");
+            botones.appendChild(crearBoton("‹", "Página anterior", pagina === 1, false, function () {
+                pagina--;
+                pintar();
+            }));
+            paginasVisibles(pagina, totalPaginas).forEach(function (n) {
+                if (n === null) {
+                    var puntos = document.createElement("span");
+                    puntos.className = "paginador-puntos";
+                    puntos.textContent = "…";
+                    botones.appendChild(puntos);
+                } else {
+                    botones.appendChild(crearBoton(String(n), "Página " + n, false, n === pagina, function () {
+                        pagina = n;
+                        pintar();
+                    }));
+                }
+            });
+            botones.appendChild(crearBoton("›", "Página siguiente", pagina === totalPaginas, false, function () {
+                pagina++;
+                pintar();
+            }));
+            paginador.appendChild(botones);
+        }
+
+        pintar();
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+        document.querySelectorAll("main table.table:not([data-sin-paginar])").forEach(paginarTabla);
+        document.querySelectorAll("[data-paginador-servidor]").forEach(function (contenedor) {
+            var selector = contenedor.querySelector("select[name=tamano]");
+            if (selector) {
+                selector.addEventListener("change", function () {
+                    guardarTamano(parseInt(selector.value, 10));
+                    selector.form.submit();
+                });
+            }
+        });
+    });
+})();
+
+(function () {
+    var SELECTOR_CAMPOS = "input:not([type=hidden]):not([type=submit]):not([type=button]), select, textarea";
+
+    function etiquetaDe(campo) {
+        if (campo.id) {
+            var etiqueta = document.querySelector('label[for="' + campo.id + '"]');
+            if (etiqueta) {
+                return etiqueta;
+            }
+        }
+        return campo.closest("label");
+    }
+
+    function esObligatorio(campo) {
+        if (campo.required) {
+            return true;
+        }
+        var condicion = campo.getAttribute("data-requerido-si");
+        if (condicion) {
+            var control = document.querySelector(condicion);
+            return control !== null && control.checked;
+        }
+        return false;
+    }
+
+    function estaVacio(campo) {
+        if (campo.type === "checkbox" || campo.type === "radio") {
+            return false;
+        }
+        return campo.value.trim() === "";
+    }
+
+    function mensajeDe(campo) {
+        if (estaVacio(campo)) {
+            return "Este campo es obligatorio.";
+        }
+        if (campo.validity.patternMismatch && campo.getAttribute("data-mensaje-patron")) {
+            return campo.getAttribute("data-mensaje-patron");
+        }
+        return campo.validationMessage || "Revisa este dato.";
+    }
+
+    function contenedorError(campo) {
+        var contenedor = campo.parentElement;
+        var error = contenedor.querySelector(".error-obligatorio");
+        if (!error) {
+            error = document.createElement("div");
+            error.className = "invalid-feedback error-obligatorio";
+            campo.insertAdjacentElement("afterend", error);
+        }
+        return error;
+    }
+
+    function marcarError(campo, mensaje) {
+        campo.classList.add("is-invalid");
+        var servidor = campo.parentElement.querySelector(".invalid-feedback:not(.error-obligatorio)");
+        if (servidor && servidor.textContent.trim() !== "") {
+            servidor.style.display = "none";
+        }
+        contenedorError(campo).textContent = mensaje;
+    }
+
+    function limpiarError(campo) {
+        campo.classList.remove("is-invalid");
+        var error = campo.parentElement.querySelector(".error-obligatorio");
+        if (error) {
+            error.textContent = "";
+        }
+    }
+
+    function estaCompleto(campo) {
+        if (campo.disabled) {
+            return false;
+        }
+        if (!esObligatorio(campo)) {
+            return estaVacio(campo) || campo.checkValidity();
+        }
+        return !estaVacio(campo) && campo.checkValidity();
+    }
+
+    function prepararFormulario(formulario) {
+        var campos = Array.prototype.filter.call(formulario.querySelectorAll(SELECTOR_CAMPOS), function (campo) {
+            return !campo.closest("[data-fuera-de-secuencia]");
+        });
+        if (campos.length === 0) {
+            return;
+        }
+        campos.forEach(function (campo) {
+            var etiqueta = etiquetaDe(campo);
+            if (etiqueta && (campo.required || campo.hasAttribute("data-requerido-si"))) {
+                etiqueta.classList.add("etiqueta-obligatoria");
+            }
+        });
+        if (!formulario.querySelector(".leyenda-obligatorios")) {
+            var leyenda = document.createElement("p");
+            leyenda.className = "leyenda-obligatorios";
+            leyenda.innerHTML = "Los campos marcados con <span class=\"asterisco\">*</span> son obligatorios. Llénalos en orden: cada campo se habilita al completar el anterior.";
+            formulario.insertBefore(leyenda, formulario.firstElementChild);
+        }
+
+        function actualizarSecuencia() {
+            var bloqueado = false;
+            campos.forEach(function (campo) {
+                if (bloqueado) {
+                    if (!campo.disabled) {
+                        campo.disabled = true;
+                        campo.setAttribute("data-bloqueado-secuencia", "");
+                        campo.title = "Primero completa el campo anterior.";
+                    }
+                    return;
+                }
+                if (campo.hasAttribute("data-bloqueado-secuencia")) {
+                    campo.disabled = false;
+                    campo.removeAttribute("data-bloqueado-secuencia");
+                    campo.removeAttribute("title");
+                }
+                if (!estaCompleto(campo)) {
+                    bloqueado = true;
+                }
+            });
+        }
+
+        campos.forEach(function (campo) {
+            var revisar = function () {
+                if (campo.classList.contains("is-invalid") && estaCompleto(campo)) {
+                    limpiarError(campo);
+                }
+                actualizarSecuencia();
+            };
+            campo.addEventListener("input", revisar);
+            campo.addEventListener("change", revisar);
+            campo.addEventListener("blur", function () {
+                if (esObligatorio(campo) && estaVacio(campo)) {
+                    marcarError(campo, "Este campo es obligatorio.");
+                }
+            });
+        });
+
+        formulario.addEventListener("submit", function (evento) {
+            var primero = null;
+            campos.forEach(function (campo) {
+                if (campo.hasAttribute("data-bloqueado-secuencia")) {
+                    campo.disabled = false;
+                }
+                var valido = esObligatorio(campo) ? !estaVacio(campo) && campo.checkValidity()
+                    : estaVacio(campo) || campo.checkValidity();
+                if (!valido) {
+                    marcarError(campo, mensajeDe(campo));
+                    if (primero === null) {
+                        primero = campo;
+                    }
+                } else if (campo.value && typeof campo.value === "string" && campo.type !== "password" && campo.type !== "file") {
+                    if (campo.tagName !== "SELECT" && campo.type !== "checkbox") {
+                        campo.value = campo.value.trim();
+                    }
+                }
+            });
+            if (primero !== null) {
+                evento.preventDefault();
+                evento.stopImmediatePropagation();
+                actualizarSecuencia();
+                primero.disabled = false;
+                primero.focus();
+            }
+        }, true);
+
+        actualizarSecuencia();
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+        document.querySelectorAll("form[data-registro]").forEach(prepararFormulario);
+    });
+})();
+
+(function () {
+    var CODIGO39 = {
+        "0": "nnnwwnwnn", "1": "wnnwnnnnw", "2": "nnwwnnnnw", "3": "wnwwnnnnn", "4": "nnnwwnnnw",
+        "5": "wnnwwnnnn", "6": "nnwwwnnnn", "7": "nnnwnnwnw", "8": "wnnwnnwnn", "9": "nnwwnnwnn",
+        "A": "wnnnnwnnw", "B": "nnwnnwnnw", "C": "wnwnnwnnn", "D": "nnnnwwnnw", "E": "wnnnwwnnn",
+        "F": "nnwnwwnnn", "G": "nnnnnwwnw", "H": "wnnnnwwnn", "I": "nnwnnwwnn", "J": "nnnnwwwnn",
+        "K": "wnnnnnnww", "L": "nnwnnnnww", "M": "wnwnnnnwn", "N": "nnnnwnnww", "O": "wnnnwnnwn",
+        "P": "nnwnwnnwn", "Q": "nnnnnnwww", "R": "wnnnnnwwn", "S": "nnwnnnwwn", "T": "nnnnwnwwn",
+        "U": "wwnnnnnnw", "V": "nwwnnnnnw", "W": "wwwnnnnnn", "X": "nwnnwnnnw", "Y": "wwnnwnnnn",
+        "Z": "nwwnwnnnn", "-": "nwnnnnwnw", ".": "wwnnnnwnn", " ": "nwwnnnwnn", "*": "nwnnwnwnn"
+    };
+
+    function dibujar(contenedor) {
+        var texto = "*" + contenedor.getAttribute("data-codigo-barras").toUpperCase() + "*";
+        var angosta = 2;
+        var ancha = 5;
+        var x = 0;
+        var barras = [];
+        for (var i = 0; i < texto.length; i++) {
+            var patron = CODIGO39[texto.charAt(i)];
+            if (!patron) {
+                continue;
+            }
+            for (var j = 0; j < 9; j++) {
+                var ancho = patron.charAt(j) === "w" ? ancha : angosta;
+                if (j % 2 === 0) {
+                    barras.push('<rect x="' + x + '" y="0" width="' + ancho + '" height="60"/>');
+                }
+                x += ancho;
+            }
+            x += angosta;
+        }
+        contenedor.innerHTML = '<svg viewBox="0 0 ' + x + ' 60" preserveAspectRatio="none" aria-hidden="true" fill="#1a1a1a">'
+            + barras.join("") + "</svg>";
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+        document.querySelectorAll("[data-codigo-barras]").forEach(dibujar);
+    });
+})();

@@ -6,10 +6,10 @@
 <main class="container py-4" style="max-width: 560px;">
     <div th:replace="~{fragmentos/plantilla :: mensajes}"></div>
     <h1 class="h4 mb-3">Nueva entrada de mercancía</h1>
-    <form class="panel" th:action="@{/entradas}" th:object="${entradaFormulario}" method="post" novalidate>
+    <form data-registro class="panel" th:action="@{/entradas}" th:object="${entradaFormulario}" method="post" novalidate>
         <div class="mb-3">
             <label class="form-label" for="idProveedor">Proveedor</label>
-            <select class="form-select" id="idProveedor" th:field="*{idProveedor}"
+            <select class="form-select" id="idProveedor" required th:field="*{idProveedor}"
                     th:classappend="${#fields.hasErrors('idProveedor')} ? 'is-invalid'">
                 <option value="">Selecciona un proveedor</option>
                 <option th:each="p : ${proveedores}" th:value="${p.id}" th:text="${p.nombre}"></option>
@@ -18,13 +18,13 @@
         </div>
         <div class="mb-3">
             <label class="form-label" for="folioNota">Folio de la nota del proveedor</label>
-            <input class="form-control" id="folioNota" type="text" th:field="*{folioNota}"
+            <input class="form-control" id="folioNota" placeholder="Ej. F-10234" required type="text" th:field="*{folioNota}"
                    th:classappend="${#fields.hasErrors('folioNota')} ? 'is-invalid'">
             <div class="invalid-feedback" th:errors="*{folioNota}"></div>
         </div>
         <div class="d-flex gap-2">
             <button class="btn btn-principal" type="submit">Continuar</button>
-            <a class="btn btn-outline-secondary" th:href="@{/entradas}">Cancelar</a>
+            <a class="btn btn-secundario" th:href="@{/entradas}">Cancelar</a>
         </div>
     </form>
 </main>

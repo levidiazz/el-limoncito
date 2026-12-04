@@ -23,6 +23,7 @@ public class LoteFormulario {
     private BigDecimal costoUnitario;
 
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+    @NotNull(message = "La fecha de caducidad es obligatoria.")
     private LocalDate fechaCaducidad;
 
     public Integer getIdProducto() {

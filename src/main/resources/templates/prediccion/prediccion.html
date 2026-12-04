@@ -16,7 +16,7 @@
             </form>
             <form th:action="@{/prediccion/reentrenar}" method="post" sec:authorize="hasRole('ADMINISTRADOR')"
                   data-confirmar="El reentrenamiento compara los modelos con las ventas actuales y puede tardar un minuto. ¿Continuar?">
-                <button class="btn btn-outline-secondary" type="submit"><i class="bi bi-cpu me-1"></i>Reentrenar modelo</button>
+                <button class="btn btn-secundario" type="submit"><i class="bi bi-cpu me-1"></i>Reentrenar modelo</button>
             </form>
         </div>
     </div>
@@ -56,7 +56,7 @@
             <div class="grafica-caja"><canvas id="graficaPrediccion" role="img" aria-label="Ventas reales y estimadas"></canvas></div>
         </div>
         <div class="panel table-responsive mb-4">
-            <table class="table align-middle mb-0">
+            <table data-sin-paginar class="table align-middle mb-0">
                 <thead><tr><th>Fecha estimada</th><th class="cifra-derecha">Unidades estimadas</th><th class="cifra-derecha">Rango probable</th></tr></thead>
                 <tbody>
                 <tr th:each="e : ${estimados}">

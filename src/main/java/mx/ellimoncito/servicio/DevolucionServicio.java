@@ -207,12 +207,12 @@ public class DevolucionServicio {
     }
 
     public List<SolicitudDevolucion> solicitudesResueltas() {
-        return solicitudRepositorio.findByEstadoNotOrderByFechaResolucionDesc(SolicitudDevolucion.PENDIENTE, PageRequest.of(0, 15));
+        return solicitudRepositorio.findByEstadoNotOrderByFechaResolucionDesc(SolicitudDevolucion.PENDIENTE, PageRequest.of(0, 500));
     }
 
     public List<SolicitudDevolucion> misSolicitudes() {
         Usuario usuario = usuarioActualServicio.obtener();
-        return solicitudRepositorio.findBySolicitaIdOrderByFechaSolicitudDesc(usuario.getId(), PageRequest.of(0, 20));
+        return solicitudRepositorio.findBySolicitaIdOrderByFechaSolicitudDesc(usuario.getId(), PageRequest.of(0, 500));
     }
 
     private SolicitudDevolucion solicitudPendiente(Integer id) {

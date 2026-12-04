@@ -43,7 +43,7 @@
         <div class="col-lg-5">
             <div class="panel">
                 <h2 class="h6">Más vendidos de la semana</h2>
-                <table class="table align-middle mb-0">
+                <table data-sin-paginar class="table align-middle mb-0">
                     <tbody>
                     <tr th:each="v : ${panel.masVendidosSemana}">
                         <td th:text="${v.producto}"></td>
@@ -57,7 +57,7 @@
     </div>
     <div class="panel mt-3" th:if="${!panel.bajoMinimo.isEmpty()}">
         <h2 class="h6">Productos que necesitan reposición</h2>
-        <table class="table align-middle mb-0">
+        <table data-sin-paginar class="table align-middle mb-0">
             <thead><tr><th>Producto</th><th>Categoría</th><th class="cifra-derecha">Existencia</th><th class="cifra-derecha">Mínimo</th></tr></thead>
             <tbody>
             <tr th:each="e : ${panel.bajoMinimo}">

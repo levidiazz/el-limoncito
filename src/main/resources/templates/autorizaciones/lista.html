@@ -39,7 +39,7 @@
                           data-confirmar="¿Autorizar esta devolución y reintegrar el depósito?">
                         <button class="btn btn-sm btn-principal" type="submit"><i class="bi bi-check-lg me-1"></i>Autorizar</button>
                     </form>
-                    <button class="btn btn-sm btn-outline-danger" type="button" data-bs-toggle="collapse"
+                    <button class="btn btn-sm btn-peligro" type="button" data-bs-toggle="collapse"
                             th:attr="data-bs-target='#rechazo' + ${s.id}"><i class="bi bi-x-lg me-1"></i>Rechazar</button>
                 </td>
             </tr>
@@ -47,7 +47,7 @@
                 <td colspan="7">
                     <form class="d-flex gap-2 align-items-center" th:action="@{/autorizaciones/{id}/rechazar(id=${s.id})}" method="post">
                         <input class="form-control" name="motivo" maxlength="150" placeholder="Motivo del rechazo" required>
-                        <button class="btn btn-danger text-nowrap" type="submit">Confirmar rechazo</button>
+                        <button class="btn btn-peligro text-nowrap" type="submit">Confirmar rechazo</button>
                     </form>
                 </td>
             </tr>
@@ -88,7 +88,7 @@
                     <form class="d-inline" th:if="${s.autorizada and s.idMovimientoEnvase != null}"
                           th:action="@{/autorizaciones/{id}/revertir(id=${s.id})}" method="post"
                           data-confirmar="¿Revertir esta devolución? Solo es posible el mismo día.">
-                        <button class="btn btn-sm btn-outline-danger" type="submit"><i class="bi bi-arrow-counterclockwise me-1"></i>Revertir</button>
+                        <button class="btn btn-sm btn-peligro" type="submit"><i class="bi bi-arrow-counterclockwise me-1"></i>Revertir</button>
                     </form>
                 </td>
             </tr>

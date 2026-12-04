@@ -28,7 +28,7 @@
                 <label class="form-label" for="hora">Hora</label>
                 <input class="form-control" type="time" id="hora" name="hora" th:value="${programacion.hora}" required style="width: 9rem">
             </div>
-            <button class="btn btn-outline-secondary" type="submit">Guardar</button>
+            <button class="btn btn-secundario" type="submit">Guardar</button>
         </div>
     </form>
 
@@ -41,8 +41,8 @@
                 <td th:text="${#temporals.format(r.fecha, 'dd/MM/yyyy HH:mm:ss')}"></td>
                 <td class="cifra-derecha" th:text="${r.tamano}"></td>
                 <td class="text-end text-nowrap">
-                    <a class="btn btn-sm btn-outline-secondary" th:href="@{/respaldos/descargar/{n}(n=${r.nombre})}"><i class="bi bi-download me-1"></i>Descargar</a>
-                    <button class="btn btn-sm btn-outline-danger" type="button" data-bs-toggle="collapse"
+                    <a class="btn btn-sm btn-secundario" th:href="@{/respaldos/descargar/{n}(n=${r.nombre})}"><i class="bi bi-download me-1"></i>Descargar</a>
+                    <button class="btn btn-sm btn-peligro" type="button" data-bs-toggle="collapse"
                             th:attr="data-bs-target=${'#restaurar' + fila.index}"><i class="bi bi-arrow-counterclockwise me-1"></i>Restaurar</button>
                 </td>
             </tr>
@@ -52,7 +52,7 @@
                         <input type="hidden" name="nombre" th:value="${r.nombre}">
                         <span class="text-danger">Restaurar reemplaza los datos actuales por los de este respaldo.</span>
                         <input class="form-control" style="max-width: 14rem" name="confirmacion" placeholder="Escribe RESTAURAR" autocomplete="off" required>
-                        <button class="btn btn-danger" type="submit">Confirmar restauración</button>
+                        <button class="btn btn-peligro" type="submit">Confirmar restauración</button>
                     </form>
                 </td>
             </tr>

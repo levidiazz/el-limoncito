@@ -6,14 +6,14 @@
 <main class="container py-4" style="max-width: 480px;">
     <div th:replace="~{fragmentos/plantilla :: mensajes}"></div>
     <h1 class="h4 mb-3">Cambiar contraseña</h1>
-    <form class="panel" th:action="@{/cuenta/contrasena}" method="post">
+    <form data-registro class="panel" th:action="@{/cuenta/contrasena}" method="post">
         <div class="mb-3">
             <label class="form-label" for="actual">Contraseña actual</label>
-            <input class="form-control" id="actual" name="actual" type="password" autocomplete="current-password" required>
+            <input class="form-control" id="actual" placeholder="Tu contraseña actual" name="actual" type="password" autocomplete="current-password" required>
         </div>
         <div class="mb-3">
             <label class="form-label" for="nueva">Nueva contraseña</label>
-            <input class="form-control" id="nueva" name="nueva" type="password" maxlength="15" autocomplete="new-password"
+            <input class="form-control" id="nueva" placeholder="8 a 15 caracteres, con número y # $ @ &" name="nueva" type="password" maxlength="15" autocomplete="new-password"
                    data-politica-contrasena required>
             <ul class="politica-contrasena list-unstyled form-text mb-0" id="politicaContrasena" aria-live="polite">
                 <li data-regla="longitud"><i class="bi bi-circle"></i> De 8 a 15 caracteres</li>
@@ -23,13 +23,13 @@
         </div>
         <div class="mb-3">
             <label class="form-label" for="confirmacion">Repetir nueva contraseña</label>
-            <input class="form-control" id="confirmacion" name="confirmacion" type="password" maxlength="15"
+            <input class="form-control" id="confirmacion" placeholder="Escribe otra vez la nueva contraseña" name="confirmacion" type="password" maxlength="15"
                    autocomplete="new-password" data-confirma-contrasena="#nueva" required>
             <div class="form-text" id="estadoConfirmacion" aria-live="polite"></div>
         </div>
         <div class="d-flex gap-2">
             <button class="btn btn-principal" type="submit">Guardar</button>
-            <a class="btn btn-outline-secondary" th:href="@{/}">Cancelar</a>
+            <a class="btn btn-secundario" th:href="@{/}">Cancelar</a>
         </div>
     </form>
 </main>

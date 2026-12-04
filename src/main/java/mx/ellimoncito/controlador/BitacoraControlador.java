@@ -23,7 +23,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 @RequestMapping("/bitacora")
 public class BitacoraControlador {
 
-    private static final int TAMANO_PAGINA = 40;
+    private static final List<Integer> TAMANOS = List.of(10, 25, 50, 100);
     private static final int LIMITE_EXPORTACION = 5000;
     private static final DateTimeFormatter FECHA_HORA = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
     private static final DateTimeFormatter FECHA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
@@ -41,13 +41,20 @@ public class BitacoraControlador {
                         @RequestParam(required = false) String modulo,
                         @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate desde,
                         @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate hasta,
-                        @RequestParam(defaultValue = "0") int pagina, Model modelo) {
-        int actual = Math.max(pagina, 0);
+                        @RequestParam(defaultValue = "0") int pagina,
+                        @RequestParam(defaultValue = "10") int tamano, Model modelo) {
+        int filas = TAMANOS.contains(tamano) ? tamano : 10;
         long total = bitacoraServicio.contar(idUsuario, modulo, desde, hasta);
-        modelo.addAttribute("registros", bitacoraServicio.buscar(idUsuario, modulo, desde, hasta, actual, TAMANO_PAGINA));
+        int paginas = Math.max(1, (int) Math.ceil(total / (double) filas));
+        int actual = Math.min(Math.max(pagina, 0), paginas - 1);
+        modelo.addAttribute("registros", bitacoraServicio.buscar(idUsuario, modulo, desde, hasta, actual, filas));
         modelo.addAttribute("total", total);
         modelo.addAttribute("pagina", actual);
-        modelo.addAttribute("paginas", Math.max(1, (int) Math.ceil(total / (double) TAMANO_PAGINA)));
+        modelo.addAttribute("paginas", paginas);
+        modelo.addAttribute("tamano", filas);
+        modelo.addAttribute("tamanos", TAMANOS);
+        modelo.addAttribute("desdeFila", total == 0 ? 0 : (long) actual * filas + 1);
+        modelo.addAttribute("hastaFila", Math.min((long) (actual + 1) * filas, total));
         modelo.addAttribute("usuarios", usuarioServicio.listar(""));
         modelo.addAttribute("modulos", ModuloBitacora.MODULOS);
         modelo.addAttribute("idUsuario", idUsuario);

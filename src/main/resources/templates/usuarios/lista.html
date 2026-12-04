@@ -14,7 +14,7 @@
             <input class="form-control" type="search" name="texto" th:value="${texto}" placeholder="Buscar por nombre">
         </div>
         <div class="col-auto">
-            <button class="btn btn-outline-secondary" type="submit">Buscar</button>
+            <button class="btn btn-secundario" type="submit">Buscar</button>
         </div>
     </form>
     <div class="panel">
@@ -39,16 +39,16 @@
                     <span th:if="${u.activo and !u.bloqueado}" class="badge text-bg-success">Activo</span>
                 </td>
                 <td class="text-end">
-                    <a class="btn btn-sm btn-outline-secondary" th:href="@{/usuarios/{id}/editar(id=${u.id})}" title="Modificar los datos o el rol"><i class="bi bi-pencil me-1"></i>Modificar</a>
+                    <a class="btn btn-sm btn-secundario" th:href="@{/usuarios/{id}/editar(id=${u.id})}" title="Modificar los datos o el rol"><i class="bi bi-pencil me-1"></i>Modificar</a>
                     <form class="d-inline" th:if="${u.bloqueado}" th:action="@{/usuarios/{id}/desbloquear(id=${u.id})}" method="post">
-                        <button class="btn btn-sm btn-outline-warning" type="submit" title="Desbloquear la cuenta"><i class="bi bi-unlock me-1"></i>Desbloquear</button>
+                        <button class="btn btn-sm btn-aviso" type="submit" title="Desbloquear la cuenta"><i class="bi bi-unlock me-1"></i>Desbloquear</button>
                     </form>
                     <form class="d-inline" th:if="${u.activo}" th:action="@{/usuarios/{id}/baja(id=${u.id})}" method="post"
                           th:attr="data-confirmar='¿Eliminar al usuario ' + ${u.usuario} + '? Ya no podrá entrar, pero su historial se conserva.'">
-                        <button class="btn btn-sm btn-outline-danger" type="submit" title="Eliminar al usuario"><i class="bi bi-trash3 me-1"></i>Eliminar</button>
+                        <button class="btn btn-sm btn-peligro" type="submit" title="Eliminar al usuario"><i class="bi bi-trash3 me-1"></i>Eliminar</button>
                     </form>
                     <form class="d-inline" th:unless="${u.activo}" th:action="@{/usuarios/{id}/reactivar(id=${u.id})}" method="post">
-                        <button class="btn btn-sm btn-outline-success" type="submit" title="Volver a activar al usuario"><i class="bi bi-arrow-counterclockwise me-1"></i>Reactivar</button>
+                        <button class="btn btn-sm btn-exito" type="submit" title="Volver a activar al usuario"><i class="bi bi-arrow-counterclockwise me-1"></i>Reactivar</button>
                     </form>
                 </td>
             </tr>

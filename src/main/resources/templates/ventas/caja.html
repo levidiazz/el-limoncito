@@ -37,13 +37,13 @@
                                placeholder="Ejemplo: cerveza, refresco, arroz">
                     </div>
                     <div class="col-auto">
-                        <button class="btn btn-outline-secondary" type="submit"><i class="bi bi-search me-1"></i>Buscar</button>
+                        <button class="btn btn-secundario" type="submit"><i class="bi bi-search me-1"></i>Buscar</button>
                     </div>
                 </form>
             </section>
 
             <section class="panel table-responsive" th:if="${!textoProducto.isBlank()}">
-                <table class="table align-middle">
+                <table data-sin-paginar class="table align-middle">
                     <thead>
                     <tr>
                         <th>Producto</th>
@@ -68,7 +68,7 @@
                                 <input type="hidden" name="idProducto" th:value="${r.producto.id}">
                                 <input class="form-control form-control-sm" style="width: 4.5rem" name="cantidad" type="number"
                                        min="1" value="1" aria-label="Cantidad">
-                                <button class="btn btn-sm btn-outline-secondary" type="submit">Agregar</button>
+                                <button class="btn btn-sm btn-secundario" type="submit">Agregar</button>
                             </form>
                         </td>
                     </tr>
@@ -88,7 +88,7 @@
                               th:text="${carrito.cliente.perfilLegible}"></span>
                     </div>
                     <form th:action="@{/ventas/carrito/cliente/quitar}" method="post">
-                        <button class="btn btn-sm btn-outline-secondary" type="submit">Quitar cliente</button>
+                        <button class="btn btn-sm btn-secundario" type="submit">Quitar cliente</button>
                     </form>
                 </div>
                 <div th:if="${carrito.cliente == null}">
@@ -100,7 +100,7 @@
                                    placeholder="Sin cliente: venta de mostrador">
                         </div>
                         <div class="col-auto">
-                            <button class="btn btn-outline-secondary" type="submit"><i class="bi bi-search me-1"></i>Buscar</button>
+                            <button class="btn btn-secundario" type="submit"><i class="bi bi-search me-1"></i>Buscar</button>
                         </div>
                     </form>
                     <ul class="list-unstyled mt-3 mb-0" th:if="${!textoCliente.isBlank()}">
@@ -113,7 +113,7 @@
                             </span>
                             <form th:action="@{/ventas/carrito/cliente}" method="post">
                                 <input type="hidden" name="idCliente" th:value="${c.id}">
-                                <button class="btn btn-sm btn-outline-secondary" type="submit">Elegir</button>
+                                <button class="btn btn-sm btn-secundario" type="submit">Elegir</button>
                             </form>
                         </li>
                         <li th:if="${clientes.isEmpty()}" class="text-muted py-2 border-top">No se encontraron clientes activos.</li>
@@ -149,11 +149,11 @@
                                 <input type="hidden" name="idProducto" th:value="${l.producto.id}">
                                 <input class="form-control form-control-sm" name="cantidad" type="number" min="0"
                                        th:value="${l.cantidad}" aria-label="Cantidad">
-                                <button class="btn btn-sm btn-outline-secondary" type="submit">Cambiar</button>
+                                <button class="btn btn-sm btn-secundario" type="submit">Cambiar</button>
                             </form>
                             <form th:action="@{/ventas/carrito/quitar}" method="post">
                                 <input type="hidden" name="idProducto" th:value="${l.producto.id}">
-                                <button class="btn btn-sm btn-outline-danger" type="submit" aria-label="Quitar del carrito">
+                                <button class="btn btn-sm btn-peligro" type="submit" aria-label="Quitar del carrito">
                                     <i class="bi bi-x-lg"></i>
                                 </button>
                             </form>
@@ -192,7 +192,7 @@
                     </form>
                     <form class="mt-2" th:action="@{/ventas/carrito/vaciar}" method="post"
                           data-confirmar="¿Vaciar el carrito?">
-                        <button class="btn btn-link w-100" type="submit">Vaciar carrito</button>
+                        <button class="btn btn-secundario w-100" type="submit">Vaciar carrito</button>
                     </form>
                 </div>
             </div>

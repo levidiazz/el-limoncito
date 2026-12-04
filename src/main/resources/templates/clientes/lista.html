@@ -17,7 +17,7 @@
     <form class="barra-herramientas" th:action="@{/clientes}" method="get">
         <input class="form-control" style="max-width: 22rem" type="search" name="texto" th:value="${texto}"
                placeholder="Buscar por nombre o teléfono" aria-label="Buscar por nombre o teléfono">
-        <button class="btn btn-outline-secondary" type="submit"><i class="bi bi-search me-1"></i>Buscar</button>
+        <button class="btn btn-secundario" type="submit"><i class="bi bi-search me-1"></i>Buscar</button>
     </form>
     <div class="panel table-responsive">
         <table class="table table-hover align-middle">
@@ -45,13 +45,13 @@
                     <span th:unless="${c.activo}" class="badge text-bg-secondary">Baja</span>
                 </td>
                 <td class="col-acciones" sec:authorize="hasRole('GERENTE_GENERAL')">
-                    <a class="btn btn-sm btn-outline-secondary" th:href="@{/clientes/{id}/editar(id=${c.id})}">Modificar</a>
+                    <a class="btn btn-sm btn-secundario" th:href="@{/clientes/{id}/editar(id=${c.id})}">Modificar</a>
                     <form class="d-inline" th:if="${c.activo}" th:action="@{/clientes/{id}/baja(id=${c.id})}" method="post"
                           data-confirmar="¿Dar de baja a este cliente? Sus ventas anteriores se conservan.">
-                        <button class="btn btn-sm btn-outline-danger" type="submit">Dar de baja</button>
+                        <button class="btn btn-sm btn-peligro" type="submit">Dar de baja</button>
                     </form>
                     <form class="d-inline" th:unless="${c.activo}" th:action="@{/clientes/{id}/reactivar(id=${c.id})}" method="post">
-                        <button class="btn btn-sm btn-outline-success" type="submit">Reactivar</button>
+                        <button class="btn btn-sm btn-exito" type="submit">Reactivar</button>
                     </form>
                 </td>
                 <td sec:authorize="!hasRole('GERENTE_GENERAL')"></td>

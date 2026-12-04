@@ -6,17 +6,17 @@
 <main class="container py-4" style="max-width: 560px;">
     <div th:replace="~{fragmentos/plantilla :: mensajes}"></div>
     <h1 class="h4 mb-3" th:text="${titulo}"></h1>
-    <form class="panel" th:action="@{${accion}}" th:object="${usuarioFormulario}" method="post" novalidate>
+    <form data-registro class="panel" th:action="@{${accion}}" th:object="${usuarioFormulario}" method="post" novalidate>
         <div class="mb-3">
             <label class="form-label" for="nombreCompleto">Nombre completo</label>
-            <input class="form-control" id="nombreCompleto" type="text" th:field="*{nombreCompleto}" data-solo-letras
+            <input class="form-control" id="nombreCompleto" placeholder="Ej. María López Ruiz" required type="text" th:field="*{nombreCompleto}" data-solo-letras
                    maxlength="100" autocomplete="off" th:classappend="${#fields.hasErrors('nombreCompleto')} ? 'is-invalid'">
             <div class="invalid-feedback" th:errors="*{nombreCompleto}"></div>
             <div class="form-text">Solo letras y espacios.</div>
         </div>
         <div class="mb-3">
             <label class="form-label" for="usuario">Usuario</label>
-            <input class="form-control" id="usuario" type="text" th:field="*{usuario}" autocomplete="off"
+            <input class="form-control" id="usuario" placeholder="Ej. mlopez" required type="text" th:field="*{usuario}" autocomplete="off"
                    data-verificar-usuario th:attr="data-id-actual=${usuarioFormulario.id}"
                    th:classappend="${#fields.hasErrors('usuario')} ? 'is-invalid'">
             <div class="invalid-feedback" th:errors="*{usuario}"></div>
@@ -24,7 +24,7 @@
         </div>
         <div class="mb-3">
             <label class="form-label" for="idRol">Rol</label>
-            <select class="form-select" id="idRol" th:field="*{idRol}"
+            <select class="form-select" id="idRol" required th:field="*{idRol}"
                     th:classappend="${#fields.hasErrors('idRol')} ? 'is-invalid'">
                 <option value="">Selecciona un rol</option>
                 <option th:each="r : ${roles}" th:value="${r.id}" th:text="${r.nombreLegible}"></option>
@@ -36,7 +36,7 @@
                 <span th:if="${nuevo}">Contraseña</span>
                 <span th:unless="${nuevo}">Nueva contraseña (dejar vacío para conservar la actual)</span>
             </label>
-            <input class="form-control" id="contrasena" type="password" name="contrasena" autocomplete="new-password"
+            <input class="form-control" id="contrasena" placeholder="8 a 15 caracteres, con número y # $ @ &" type="password" name="contrasena" autocomplete="new-password"
                    maxlength="15" data-politica-contrasena th:required="${nuevo}">
             <ul class="politica-contrasena list-unstyled form-text mb-0" id="politicaContrasena" aria-live="polite">
                 <li data-regla="longitud"><i class="bi bi-circle"></i> De 8 a 15 caracteres</li>
@@ -46,13 +46,13 @@
         </div>
         <div class="mb-3">
             <label class="form-label" for="confirmacion">Repetir contraseña</label>
-            <input class="form-control" id="confirmacion" type="password" name="confirmacion" autocomplete="new-password"
+            <input class="form-control" id="confirmacion" placeholder="Escribe otra vez la contraseña" type="password" name="confirmacion" autocomplete="new-password"
                    maxlength="15" data-confirma-contrasena="#contrasena" th:required="${nuevo}">
             <div class="form-text" id="estadoConfirmacion" aria-live="polite"></div>
         </div>
         <div class="d-flex gap-2">
             <button class="btn btn-principal" type="submit">Guardar</button>
-            <a class="btn btn-outline-secondary" th:href="@{/usuarios}">Cancelar</a>
+            <a class="btn btn-secundario" th:href="@{/usuarios}">Cancelar</a>
         </div>
     </form>
 </main>

@@ -10,7 +10,8 @@ public class ClienteFormulario {
     @Size(max = 100, message = "El nombre admite máximo 100 caracteres.")
     private String nombre;
 
-    @Pattern(regexp = "[0-9]{0,10}", message = "El teléfono solo admite números, máximo 10 dígitos.")
+    @NotBlank(message = "El teléfono es obligatorio.")
+    @Pattern(regexp = "[0-9]{10}", message = "El teléfono debe tener 10 dígitos, solo números.")
     private String telefono;
 
     @NotBlank(message = "Selecciona el perfil de precio.")

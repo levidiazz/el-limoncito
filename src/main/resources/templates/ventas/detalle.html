@@ -11,7 +11,7 @@
             <p th:text="${#temporals.format(venta.fechaHora, 'dd/MM/yyyy HH:mm') + ' · ' + (venta.cliente != null ? venta.cliente.nombre : 'Mostrador') + ' · Atendió ' + venta.usuario.nombreCompleto}"></p>
         </div>
         <div class="acciones">
-            <a class="btn btn-outline-secondary" th:href="@{/ventas}">Volver a ventas</a>
+            <a class="btn btn-secundario" th:href="@{/ventas}">Volver a ventas</a>
             <a class="btn btn-principal" th:href="@{/ventas/{id}/comprobante(id=${venta.id})}"><i class="bi bi-printer me-1"></i>Ver comprobante</a>
             <a class="btn btn-limon" th:href="@{/ventas/nueva}" sec:authorize="hasRole('VENTAS')">Nueva venta</a>
         </div>
@@ -19,7 +19,7 @@
     <div class="row g-4">
         <div class="col-lg-8">
             <div class="panel table-responsive">
-                <table class="table align-middle">
+                <table class="table align-middle" data-sin-paginar>
                     <thead>
                     <tr>
                         <th class="col-num">#</th>

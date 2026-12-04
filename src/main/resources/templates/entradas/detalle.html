@@ -15,17 +15,17 @@
             </div>
         </div>
         <form th:action="@{/entradas/{id}/cancelar(id=${entrada.id})}" method="post">
-            <button class="btn btn-outline-danger" type="submit">Cancelar entrada</button>
+            <button class="btn btn-peligro" type="submit">Cancelar entrada</button>
         </form>
     </div>
 
-    <form class="panel mb-4" th:action="@{/entradas/{id}/lotes(id=${entrada.id})}" th:object="${loteFormulario}"
+    <form data-registro class="panel mb-4" th:action="@{/entradas/{id}/lotes(id=${entrada.id})}" th:object="${loteFormulario}"
           method="post" novalidate>
         <h2 class="h6">Agregar producto recibido</h2>
         <div class="row g-3">
             <div class="col-md-4">
                 <label class="form-label" for="idProducto">Producto</label>
-                <select class="form-select" id="idProducto" th:field="*{idProducto}"
+                <select class="form-select" id="idProducto" required th:field="*{idProducto}"
                         th:classappend="${#fields.hasErrors('idProducto')} ? 'is-invalid'">
                     <option value="">Selecciona un producto</option>
                     <option th:each="p : ${productos}" th:value="${p.id}"
@@ -35,19 +35,19 @@
             </div>
             <div class="col-md-2">
                 <label class="form-label" for="cantidad">Cantidad</label>
-                <input class="form-control" id="cantidad" type="number" min="1" th:field="*{cantidad}"
+                <input class="form-control" id="cantidad" placeholder="Ej. 24" required type="number" min="1" th:field="*{cantidad}"
                        th:classappend="${#fields.hasErrors('cantidad')} ? 'is-invalid'">
                 <div class="invalid-feedback" th:errors="*{cantidad}"></div>
             </div>
             <div class="col-md-3">
                 <label class="form-label" for="costoUnitario">Costo unitario (MXN)</label>
-                <input class="form-control" id="costoUnitario" type="number" step="0.01" min="0" th:field="*{costoUnitario}"
+                <input class="form-control" id="costoUnitario" placeholder="Ej. 12.50" required type="number" step="0.01" min="0" th:field="*{costoUnitario}"
                        th:classappend="${#fields.hasErrors('costoUnitario')} ? 'is-invalid'">
                 <div class="invalid-feedback" th:errors="*{costoUnitario}"></div>
             </div>
             <div class="col-md-3">
-                <label class="form-label" for="fechaCaducidad">Caducidad (opcional)</label>
-                <input class="form-control" id="fechaCaducidad" type="date" th:field="*{fechaCaducidad}"
+                <label class="form-label" for="fechaCaducidad">Caducidad</label>
+                <input class="form-control" id="fechaCaducidad" required type="date" th:field="*{fechaCaducidad}"
                        th:classappend="${#fields.hasErrors('fechaCaducidad')} ? 'is-invalid'">
                 <div class="invalid-feedback" th:errors="*{fechaCaducidad}"></div>
             </div>
@@ -76,9 +76,9 @@
                 <td class="text-end" th:text="${#numbers.formatDecimal(l.costoUnitario, 1, 'COMMA', 2, 'POINT')}"></td>
                 <td th:text="${l.fechaCaducidad != null} ? ${#temporals.format(l.fechaCaducidad, 'dd/MM/yyyy')} : 'Sin caducidad'"></td>
                 <td class="text-end text-nowrap">
-                    <a class="btn btn-sm btn-outline-secondary" th:href="@{/entradas/lotes/{id}/editar(id=${l.id})}">Corregir</a>
+                    <a class="btn btn-sm btn-secundario" th:href="@{/entradas/lotes/{id}/editar(id=${l.id})}">Corregir</a>
                     <form class="d-inline" th:action="@{/entradas/lotes/{id}/quitar(id=${l.id})}" method="post">
-                        <button class="btn btn-sm btn-outline-danger" type="submit">Quitar</button>
+                        <button class="btn btn-sm btn-peligro" type="submit">Quitar</button>
                     </form>
                 </td>
             </tr>
@@ -88,7 +88,7 @@
             </tbody>
         </table>
     </div>
-    <a class="btn btn-link mt-3" th:href="@{/entradas}">Volver a entradas</a>
+    <a class="btn btn-secundario mt-3" th:href="@{/entradas}">Volver a entradas</a>
 </main>
 <th:block th:replace="~{fragmentos/plantilla :: scripts}"></th:block>
 </body>

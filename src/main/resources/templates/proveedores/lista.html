@@ -14,7 +14,7 @@
             <input class="form-control" type="search" name="texto" th:value="${texto}" placeholder="Buscar por nombre">
         </div>
         <div class="col-auto">
-            <button class="btn btn-outline-secondary" type="submit">Buscar</button>
+            <button class="btn btn-secundario" type="submit">Buscar</button>
         </div>
     </form>
     <div class="panel">
@@ -38,12 +38,12 @@
                     <span th:unless="${p.activo}" class="badge text-bg-secondary">Baja</span>
                 </td>
                 <td class="text-end text-nowrap">
-                    <a class="btn btn-sm btn-outline-secondary" th:href="@{/proveedores/{id}/editar(id=${p.id})}">Modificar</a>
+                    <a class="btn btn-sm btn-secundario" th:href="@{/proveedores/{id}/editar(id=${p.id})}">Modificar</a>
                     <form class="d-inline" th:if="${p.activo}" th:action="@{/proveedores/{id}/baja(id=${p.id})}" method="post">
-                        <button class="btn btn-sm btn-outline-danger" type="submit">Dar de baja</button>
+                        <button class="btn btn-sm btn-peligro" type="submit">Dar de baja</button>
                     </form>
                     <form class="d-inline" th:unless="${p.activo}" th:action="@{/proveedores/{id}/reactivar(id=${p.id})}" method="post">
-                        <button class="btn btn-sm btn-outline-success" type="submit">Reactivar</button>
+                        <button class="btn btn-sm btn-exito" type="submit">Reactivar</button>
                     </form>
                 </td>
             </tr>

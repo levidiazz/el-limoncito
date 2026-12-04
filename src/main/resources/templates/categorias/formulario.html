@@ -6,16 +6,16 @@
 <main class="container py-4" style="max-width: 520px;">
     <div th:replace="~{fragmentos/plantilla :: mensajes}"></div>
     <h1 class="h4 mb-3" th:text="${titulo}"></h1>
-    <form class="panel" th:action="@{${accion}}" th:object="${categoria}" method="post" novalidate>
+    <form data-registro class="panel" th:action="@{${accion}}" th:object="${categoria}" method="post" novalidate>
         <div class="mb-3">
             <label class="form-label" for="nombre">Nombre</label>
-            <input class="form-control" id="nombre" type="text" th:field="*{nombre}"
+            <input class="form-control" id="nombre" placeholder="Ej. Bebidas" required type="text" th:field="*{nombre}"
                    th:classappend="${#fields.hasErrors('nombre')} ? 'is-invalid'">
             <div class="invalid-feedback" th:errors="*{nombre}"></div>
         </div>
         <div class="d-flex gap-2">
             <button class="btn btn-principal" type="submit">Guardar</button>
-            <a class="btn btn-outline-secondary" th:href="@{/categorias}">Cancelar</a>
+            <a class="btn btn-secundario" th:href="@{/categorias}">Cancelar</a>
         </div>
     </form>
 </main>

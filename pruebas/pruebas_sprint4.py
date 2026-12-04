@@ -184,7 +184,7 @@ for tipo in ("ventas", "inventario"):
         r = g.get("/reportes/exportar?tipo=%s&formato=%s&unidad=month&desde=2026-05-01&hasta=2026-11-28" % (tipo, fmt))
         ok = r.status_code == 200 and (r.content[:4] == b"%PDF" if fmt == "pdf" else r.content[:2] == b"PK")
         chequeo("exportar %s %s" % (tipo, fmt), ok, r.status_code)
-r = g.get("/reportes?tipo=inventario&desde=2026-11-01&hasta=2026-11-28")
+r = g.get("/reportes?tipo=inventario&desde=2026-11-01&hasta=" + __import__("datetime").date.today().isoformat())
 chequeo("reporte inventario con mermas", "Leche entera" in r.text and "Caducado" in r.text)
 chequeo("almacén no accede a panel", a.get("/panel", allow_redirects=False).status_code == 403)
 

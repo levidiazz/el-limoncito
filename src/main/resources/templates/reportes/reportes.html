@@ -11,8 +11,8 @@
             <p>Ventas, inventario y mermas con los mismos datos en pantalla, PDF y Excel.</p>
         </div>
         <div class="acciones">
-            <a class="btn btn-outline-secondary" th:href="@{/reportes/exportar(tipo=${tipo}, formato='pdf', unidad=${unidad}, desde=${desde}, hasta=${hasta})}"><i class="bi bi-filetype-pdf me-1"></i>PDF</a>
-            <a class="btn btn-outline-secondary" th:href="@{/reportes/exportar(tipo=${tipo}, formato='xlsx', unidad=${unidad}, desde=${desde}, hasta=${hasta})}"><i class="bi bi-file-earmark-excel me-1"></i>Excel</a>
+            <a class="btn btn-secundario" th:href="@{/reportes/exportar(tipo=${tipo}, formato='pdf', unidad=${unidad}, desde=${desde}, hasta=${hasta})}"><i class="bi bi-filetype-pdf me-1"></i>PDF</a>
+            <a class="btn btn-secundario" th:href="@{/reportes/exportar(tipo=${tipo}, formato='xlsx', unidad=${unidad}, desde=${desde}, hasta=${hasta})}"><i class="bi bi-file-earmark-excel me-1"></i>Excel</a>
         </div>
     </div>
     <ul class="nav nav-tabs mb-3">
@@ -28,7 +28,7 @@
         </select>
         <input class="form-control" style="max-width: 10.5rem" type="date" name="desde" th:value="${desde}" aria-label="Desde" required>
         <input class="form-control" style="max-width: 10.5rem" type="date" name="hasta" th:value="${hasta}" aria-label="Hasta" required>
-        <button class="btn btn-outline-secondary" type="submit"><i class="bi bi-funnel me-1"></i>Generar</button>
+        <button class="btn btn-secundario" type="submit"><i class="bi bi-funnel me-1"></i>Generar</button>
     </form>
 
     <th:block th:if="${tipo != 'inventario' and ventas != null}">
@@ -95,7 +95,7 @@
         </div>
         <h2 class="titulo-seccion">Los 10 productos más vendidos</h2>
         <div class="panel table-responsive">
-            <table class="table align-middle mb-0">
+            <table data-sin-paginar class="table align-middle mb-0">
                 <thead><tr><th>#</th><th>Producto</th><th class="cifra-derecha">Unidades</th><th class="cifra-derecha">Importe</th></tr></thead>
                 <tbody>
                 <tr th:each="v, fila : ${inventario.masVendidos}">

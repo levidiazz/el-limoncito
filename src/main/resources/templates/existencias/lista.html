@@ -19,7 +19,7 @@
             <option th:each="c : ${categorias}" th:value="${c.id}" th:text="${c.nombre}"
                     th:selected="${c.id == idCategoria}"></option>
         </select>
-        <button class="btn btn-outline-secondary" type="submit"><i class="bi bi-search me-1"></i>Buscar</button>
+        <button class="btn btn-secundario" type="submit"><i class="bi bi-search me-1"></i>Buscar</button>
     </form>
 
     <div class="alert alert-warning" th:if="${!bajoMinimo.isEmpty()}" sec:authorize="hasAnyRole('GERENTE_GENERAL','ALMACEN')">
@@ -64,7 +64,7 @@
                     <span th:if="${e.existencia >= e.stockMinimo and e.existencia > 0}" class="badge text-bg-success">Suficiente</span>
                 </td>
                 <td class="col-acciones">
-                    <a class="btn btn-sm btn-outline-secondary" th:href="@{/existencias/{id}/lotes(id=${e.idProducto})}">Ver lotes</a>
+                    <a class="btn btn-sm btn-secundario" th:href="@{/existencias/{id}/lotes(id=${e.idProducto})}">Ver lotes</a>
                 </td>
             </tr>
             <tr th:if="${existencias.isEmpty()}">

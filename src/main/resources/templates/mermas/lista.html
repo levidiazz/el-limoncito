@@ -23,7 +23,7 @@
             <input class="form-control" type="date" name="hasta" th:value="${hasta}" aria-label="Hasta">
         </div>
         <div class="col-auto">
-            <button class="btn btn-outline-secondary" type="submit">Filtrar</button>
+            <button class="btn btn-secundario" type="submit">Filtrar</button>
         </div>
     </form>
     <div class="panel table-responsive">
@@ -51,10 +51,10 @@
                     <form class="d-inline-flex gap-1" th:action="@{/mermas/{id}/corregir(id=${m.id})}" method="post">
                         <input class="form-control form-control-sm" style="width: 80px;" type="number" min="1"
                                name="cantidad" th:value="${m.cantidad}" aria-label="Nueva cantidad">
-                        <button class="btn btn-sm btn-outline-secondary" type="submit">Corregir</button>
+                        <button class="btn btn-sm btn-secundario" type="submit">Corregir</button>
                     </form>
                     <form class="d-inline" th:action="@{/mermas/{id}/cancelar(id=${m.id})}" method="post">
-                        <button class="btn btn-sm btn-outline-danger" type="submit">Cancelar</button>
+                        <button class="btn btn-sm btn-peligro" type="submit">Cancelar</button>
                     </form>
                 </td>
             </tr>

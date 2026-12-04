@@ -35,9 +35,9 @@
                 <small class="text-muted" th:text="${#temporals.format(n.fechaHora, 'dd/MM/yyyy HH:mm')}">fecha</small>
             </div>
             <div class="acciones-notificacion">
-                <a class="btn btn-sm btn-outline-secondary" th:if="${n.enlace != null and !obligatoria}" th:href="@{${n.enlace}}">Ver</a>
+                <a class="btn btn-sm btn-secundario" th:if="${n.enlace != null and !obligatoria}" th:href="@{${n.enlace}}">Ver</a>
                 <form th:action="@{/notificaciones/{id}/leer(id=${n.id})}" method="post">
-                    <button class="btn btn-sm btn-outline-success" type="submit"><i class="bi bi-check2 me-1"></i>Leída</button>
+                    <button class="btn btn-sm btn-exito" type="submit"><i class="bi bi-check2 me-1"></i>Leída</button>
                 </form>
             </div>
         </li>

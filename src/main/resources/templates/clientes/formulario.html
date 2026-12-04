@@ -8,22 +8,22 @@
     <div class="encabezado-pagina">
         <h1 class="h4" th:text="${titulo}"></h1>
     </div>
-    <form class="panel" th:action="@{${accion}}" th:object="${clienteFormulario}" method="post" novalidate>
+    <form data-registro class="panel" th:action="@{${accion}}" th:object="${clienteFormulario}" method="post" novalidate>
         <div class="mb-3">
             <label class="form-label" for="nombre">Nombre</label>
-            <input class="form-control" id="nombre" type="text" th:field="*{nombre}"
+            <input class="form-control" id="nombre" placeholder="Ej. Abarrotes Doña Mary" required type="text" th:field="*{nombre}"
                    th:classappend="${#fields.hasErrors('nombre')} ? 'is-invalid'">
             <div class="invalid-feedback" th:errors="*{nombre}"></div>
         </div>
         <div class="mb-3">
             <label class="form-label" for="telefono">Teléfono</label>
-            <input class="form-control" id="telefono" type="text" inputmode="numeric" maxlength="10" th:field="*{telefono}"
+            <input class="form-control" id="telefono" placeholder="10 dígitos, ej. 9511234567" required pattern="[0-9]{10}" data-mensaje-patron="Escribe los 10 dígitos del teléfono." type="text" inputmode="numeric" maxlength="10" th:field="*{telefono}"
                    th:classappend="${#fields.hasErrors('telefono')} ? 'is-invalid'">
             <div class="invalid-feedback" th:errors="*{telefono}"></div>
         </div>
         <div class="mb-4">
             <label class="form-label" for="perfil">Perfil de precio</label>
-            <select class="form-select" id="perfil" th:field="*{perfil}"
+            <select class="form-select" id="perfil" required th:field="*{perfil}"
                     th:classappend="${#fields.hasErrors('perfil')} ? 'is-invalid'">
                 <option value="MINORISTA">Minorista: precio de menudeo, mayoreo desde la cantidad mínima</option>
                 <option value="MAYORISTA">Mayorista: siempre precio de mayoreo</option>
@@ -33,7 +33,7 @@
         </div>
         <div class="d-flex gap-2">
             <button class="btn btn-principal" type="submit">Guardar</button>
-            <a class="btn btn-outline-secondary" th:href="@{/clientes}">Cancelar</a>
+            <a class="btn btn-secundario" th:href="@{/clientes}">Cancelar</a>
         </div>
     </form>
 </main>

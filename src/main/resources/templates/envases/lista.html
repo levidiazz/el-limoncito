@@ -8,7 +8,7 @@
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h1 class="h4 mb-0">Envases retornables</h1>
         <div class="d-flex gap-2">
-            <a class="btn btn-outline-secondary" th:href="@{/envases/movimiento}">Registrar movimiento</a>
+            <a class="btn btn-secundario" th:href="@{/envases/movimiento}">Registrar movimiento</a>
             <a class="btn btn-principal" th:href="@{/envases/nuevo}">Nuevo tipo</a>
         </div>
     </div>
@@ -34,12 +34,12 @@
                     <span th:unless="${t.activo}" class="badge text-bg-secondary">Inactivo</span>
                 </td>
                 <td class="text-end">
-                    <a class="btn btn-sm btn-outline-secondary" th:href="@{/envases/{id}/editar(id=${t.id})}">Modificar</a>
+                    <a class="btn btn-sm btn-secundario" th:href="@{/envases/{id}/editar(id=${t.id})}">Modificar</a>
                     <form class="d-inline" th:if="${t.activo}" th:action="@{/envases/{id}/baja(id=${t.id})}" method="post">
-                        <button class="btn btn-sm btn-outline-danger" type="submit">Dar de baja</button>
+                        <button class="btn btn-sm btn-peligro" type="submit">Dar de baja</button>
                     </form>
                     <form class="d-inline" th:unless="${t.activo}" th:action="@{/envases/{id}/reactivar(id=${t.id})}" method="post">
-                        <button class="btn btn-sm btn-outline-success" type="submit">Reactivar</button>
+                        <button class="btn btn-sm btn-exito" type="submit">Reactivar</button>
                     </form>
                 </td>
             </tr>

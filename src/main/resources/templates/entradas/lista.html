@@ -24,7 +24,7 @@
             <input class="form-control" type="date" name="hasta" th:value="${hasta}" aria-label="Hasta">
         </div>
         <div class="col-auto">
-            <button class="btn btn-outline-secondary" type="submit">Filtrar</button>
+            <button class="btn btn-secundario" type="submit">Filtrar</button>
         </div>
     </form>
     <div class="panel">
@@ -47,7 +47,7 @@
                 <td th:text="${e.usuario.nombreCompleto}"></td>
                 <td class="text-end" th:text="${#numbers.formatDecimal(e.total, 1, 'COMMA', 2, 'POINT')}"></td>
                 <td class="text-end">
-                    <a class="btn btn-sm btn-outline-secondary" th:href="@{/entradas/{id}(id=${e.id})}">Ver detalle</a>
+                    <a class="btn btn-sm btn-secundario" th:href="@{/entradas/{id}(id=${e.id})}">Ver detalle</a>
                 </td>
             </tr>
             <tr th:if="${entradas.isEmpty()}">

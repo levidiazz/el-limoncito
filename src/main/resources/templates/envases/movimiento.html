@@ -8,7 +8,7 @@
     <h1 class="h4 mb-3">Movimiento de envases</h1>
     <div class="row g-3">
         <div class="col-md-6">
-            <form class="panel h-100" th:action="@{/envases/entrega}" method="post">
+            <form data-registro class="panel h-100" th:action="@{/envases/entrega}" method="post">
                 <h2 class="h6">Entrega de vacíos al proveedor</h2>
                 <div class="mb-3">
                     <label class="form-label" for="tipoEntrega">Tipo de envase</label>
@@ -19,13 +19,13 @@
                 </div>
                 <div class="mb-3">
                     <label class="form-label" for="cantidadEntrega">Cantidad</label>
-                    <input class="form-control" id="cantidadEntrega" name="cantidad" type="number" min="1" required>
+                    <input class="form-control" id="cantidadEntrega" placeholder="Ej. 10" name="cantidad" type="number" min="1" required>
                 </div>
                 <button class="btn btn-principal" type="submit">Registrar entrega</button>
             </form>
         </div>
         <div class="col-md-6">
-            <form class="panel h-100" th:action="@{/envases/recepcion}" method="post">
+            <form data-registro class="panel h-100" th:action="@{/envases/recepcion}" method="post">
                 <h2 class="h6">Recepción de vacíos de clientes</h2>
                 <div class="mb-3">
                     <label class="form-label" for="tipoRecepcion">Tipo de envase</label>
@@ -35,13 +35,13 @@
                 </div>
                 <div class="mb-3">
                     <label class="form-label" for="cantidadRecepcion">Cantidad</label>
-                    <input class="form-control" id="cantidadRecepcion" name="cantidad" type="number" min="1" required>
+                    <input class="form-control" id="cantidadRecepcion" placeholder="Ej. 10" name="cantidad" type="number" min="1" required>
                 </div>
                 <button class="btn btn-principal" type="submit">Registrar recepción</button>
             </form>
         </div>
     </div>
-    <a class="btn btn-link mt-3" th:href="@{/envases}">Volver</a>
+    <a class="btn btn-secundario mt-3" th:href="@{/envases}">Volver</a>
 </main>
 <th:block th:replace="~{fragmentos/plantilla :: scripts}"></th:block>
 </body>

@@ -384,47 +384,55 @@ main.container {
     color: var(--hoja-950);
 }
 
-.btn-outline-secondary {
-    --bs-btn-color: var(--tinta);
-    --bs-btn-border-color: var(--linea-fuerte);
-    --bs-btn-hover-color: var(--tinta);
-    --bs-btn-hover-bg: var(--hoja-50);
-    --bs-btn-hover-border-color: var(--hoja-500);
-    --bs-btn-active-color: var(--tinta);
-    --bs-btn-active-bg: var(--hoja-100);
-    --bs-btn-active-border-color: var(--hoja-500);
-    background-color: var(--superficie);
+.btn-secundario {
+    --bs-btn-color: var(--hoja-800);
+    --bs-btn-bg: var(--hoja-100);
+    --bs-btn-border-color: #c5dcb6;
+    --bs-btn-hover-color: var(--hoja-900);
+    --bs-btn-hover-bg: #d3e7c4;
+    --bs-btn-hover-border-color: #a9cb93;
+    --bs-btn-active-color: var(--hoja-900);
+    --bs-btn-active-bg: #c2dcae;
+    --bs-btn-active-border-color: #a9cb93;
+    --bs-btn-disabled-color: var(--tinta-3);
+    --bs-btn-disabled-bg: #e9ece4;
+    --bs-btn-disabled-border-color: #e9ece4;
 }
 
-.btn-outline-danger {
-    --bs-btn-color: var(--rojo);
-    --bs-btn-border-color: #e6b5b1;
+.btn-peligro {
+    --bs-btn-color: #fff;
+    --bs-btn-bg: var(--rojo);
+    --bs-btn-border-color: var(--rojo);
     --bs-btn-hover-color: #fff;
-    --bs-btn-hover-bg: var(--rojo);
-    --bs-btn-hover-border-color: var(--rojo);
+    --bs-btn-hover-bg: #9a2019;
+    --bs-btn-hover-border-color: #9a2019;
+    --bs-btn-active-color: #fff;
     --bs-btn-active-bg: #8f1d17;
     --bs-btn-active-border-color: #8f1d17;
 }
 
-.btn-outline-success {
-    --bs-btn-color: var(--hoja-600);
-    --bs-btn-border-color: #b5d4a6;
+.btn-exito {
+    --bs-btn-color: #fff;
+    --bs-btn-bg: var(--hoja-500);
+    --bs-btn-border-color: var(--hoja-500);
     --bs-btn-hover-color: #fff;
     --bs-btn-hover-bg: var(--hoja-600);
     --bs-btn-hover-border-color: var(--hoja-600);
-    --bs-btn-active-bg: var(--hoja-800);
-    --bs-btn-active-border-color: var(--hoja-800);
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: var(--hoja-700);
+    --bs-btn-active-border-color: var(--hoja-700);
 }
 
-.btn-outline-warning {
-    --bs-btn-color: var(--ambar);
-    --bs-btn-border-color: #e3c46f;
+.btn-aviso {
+    --bs-btn-color: var(--hoja-950);
+    --bs-btn-bg: var(--limon-400);
+    --bs-btn-border-color: var(--limon-400);
     --bs-btn-hover-color: var(--hoja-950);
-    --bs-btn-hover-bg: var(--limon-300);
+    --bs-btn-hover-bg: var(--limon-500);
     --bs-btn-hover-border-color: var(--limon-500);
-    --bs-btn-active-bg: var(--limon-400);
-    --bs-btn-active-border-color: var(--limon-500);
     --bs-btn-active-color: var(--hoja-950);
+    --bs-btn-active-bg: var(--limon-500);
+    --bs-btn-active-border-color: var(--limon-500);
 }
 
 .btn-link {
@@ -1281,4 +1289,258 @@ main.container {
 .aviso-saliendo {
     opacity: 0;
     transform: translateY(-6px);
+}
+
+.table > thead > tr > th,
+.table > tbody > tr > td,
+.table > tfoot > tr > td,
+.table > tfoot > tr > th {
+    text-align: center !important;
+    vertical-align: middle;
+}
+
+.table td .d-flex,
+.table td.d-flex {
+    justify-content: center !important;
+}
+
+.table .col-num,
+.table .col-acciones {
+    text-align: center !important;
+}
+
+.paginador {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem 1.25rem;
+    margin: .85rem 0 1.25rem;
+    font-size: .875rem;
+    color: var(--tinta-2);
+}
+
+.panel > .paginador {
+    margin: 0;
+    padding: .75rem 1rem;
+    border-top: 1px solid var(--linea);
+}
+
+.paginador-tamano {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    margin: 0;
+}
+
+.paginador-tamano .form-select {
+    width: auto;
+    min-width: 4.75rem;
+}
+
+.paginador-info {
+    font-variant-numeric: tabular-nums;
+}
+
+.paginador-botones {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+}
+
+.paginador-botones .btn {
+    min-width: 2.25rem;
+}
+
+.paginador-puntos {
+    padding: 0 .25rem;
+    color: var(--tinta-3);
+}
+
+.etiqueta-obligatoria::after {
+    content: " *";
+    color: var(--rojo);
+    font-weight: 700;
+}
+
+.leyenda-obligatorios {
+    margin: 0 0 1rem;
+    padding: .55rem .8rem;
+    border-left: 3px solid var(--limon-500);
+    background-color: var(--limon-100);
+    border-radius: var(--radio-chico);
+    font-size: .8125rem;
+    color: var(--tinta-2);
+}
+
+.leyenda-obligatorios .asterisco {
+    color: var(--rojo);
+    font-weight: 700;
+}
+
+form[data-registro] .form-control:disabled,
+form[data-registro] .form-select:disabled {
+    background-color: #eef0ea;
+    cursor: not-allowed;
+}
+
+.form-control::placeholder {
+    color: #9aa391;
+}
+
+.ticket-termico {
+    --tinta-ticket: #1a1a1a;
+    width: 100%;
+    max-width: 23rem;
+    margin: 0 auto 2rem;
+    padding: 1.5rem 1.25rem 2rem;
+    background: #fff;
+    color: var(--tinta-ticket);
+    font-family: "SFMono-Regular", Menlo, Consolas, "Liberation Mono", "Courier New", monospace;
+    font-size: .78rem;
+    line-height: 1.45;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .08), 0 8px 24px rgba(23, 46, 18, .10);
+    -webkit-mask: linear-gradient(#000, #000) top / 100% calc(100% - 8px) no-repeat,
+          radial-gradient(circle at 6px 8px, transparent 5.5px, #000 6px) bottom / 12px 8px repeat-x;
+    mask: linear-gradient(#000, #000) top / 100% calc(100% - 8px) no-repeat,
+          radial-gradient(circle at 6px 8px, transparent 5.5px, #000 6px) bottom / 12px 8px repeat-x;
+}
+
+.tk-cabecera {
+    text-align: center;
+    text-transform: uppercase;
+}
+
+.ticket-logo {
+    width: 2.25rem;
+    height: 2.25rem;
+    margin-bottom: .25rem;
+}
+
+.ticket-nombre {
+    font-size: 1.15rem;
+    font-weight: 800;
+    letter-spacing: .12em;
+}
+
+.ticket-corte {
+    margin: .6rem 0;
+    border-top: 1px dashed var(--tinta-ticket);
+}
+
+.ticket-titulo {
+    text-align: center;
+    font-weight: 700;
+    letter-spacing: .2em;
+    margin-bottom: .35rem;
+}
+
+.ticket-dato {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.ticket-dato span:last-child {
+    text-align: right;
+}
+
+.ticket-renglon {
+    display: grid;
+    grid-template-columns: 2.4rem 1fr 4.4rem 4.9rem;
+    gap: .35rem;
+    margin-top: .3rem;
+}
+
+.ticket-renglon span:first-child {
+    text-align: center;
+}
+
+.ticket-renglon span:nth-child(3),
+.ticket-renglon span:nth-child(4) {
+    text-align: right;
+}
+
+.ticket-encabezado-columnas {
+    font-weight: 700;
+    border-bottom: 1px solid var(--tinta-ticket);
+    padding-bottom: .2rem;
+    margin-top: 0;
+}
+
+.ticket-descripcion {
+    word-break: break-word;
+}
+
+.ticket-subrenglon {
+    display: flex;
+    justify-content: space-between;
+    gap: .5rem;
+    padding-left: 2.75rem;
+    font-size: .68rem;
+    color: #555;
+    text-transform: uppercase;
+}
+
+.ticket-total {
+    margin-top: .35rem;
+    font-size: 1.05rem;
+    font-weight: 800;
+}
+
+.ticket-letra {
+    margin-top: .25rem;
+    font-size: .68rem;
+    text-align: center;
+}
+
+.ticket-codigo {
+    display: flex;
+    justify-content: center;
+    margin-top: .75rem;
+}
+
+.ticket-codigo svg {
+    width: 100%;
+    max-width: 17rem;
+    height: 3.25rem;
+}
+
+.ticket-folio-codigo {
+    text-align: center;
+    letter-spacing: .3em;
+    font-size: .72rem;
+}
+
+.ticket-pie {
+    margin-top: .9rem;
+    text-align: center;
+    font-size: .7rem;
+}
+
+.ticket-gracias {
+    font-size: .85rem;
+    font-weight: 800;
+    letter-spacing: .08em;
+    margin-bottom: .3rem;
+}
+
+@media print {
+    @page {
+        size: 80mm auto;
+        margin: 0;
+    }
+
+    .ticket-termico {
+        max-width: 80mm;
+        margin: 0;
+        padding: 4mm 3mm;
+        box-shadow: none;
+        -webkit-mask: none;
+        mask: none;
+    }
+}
+
+.enlace-codigo {
+    white-space: nowrap;
 }

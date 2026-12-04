@@ -11,9 +11,9 @@
             <p th:text="${total + ' registros con los filtros actuales'}">0 registros</p>
         </div>
         <div class="acciones">
-            <a class="btn btn-outline-secondary"
+            <a class="btn btn-secundario"
                th:href="@{/bitacora/exportar(formato='pdf', idUsuario=${idUsuario}, modulo=${modulo}, desde=${desde}, hasta=${hasta})}"><i class="bi bi-filetype-pdf me-1"></i>PDF</a>
-            <a class="btn btn-outline-secondary"
+            <a class="btn btn-secundario"
                th:href="@{/bitacora/exportar(formato='xlsx', idUsuario=${idUsuario}, modulo=${modulo}, desde=${desde}, hasta=${hasta})}"><i class="bi bi-file-earmark-excel me-1"></i>Excel</a>
         </div>
     </div>
@@ -29,11 +29,12 @@
         </select>
         <input class="form-control" style="max-width: 10.5rem" type="date" name="desde" th:value="${desde}" aria-label="Desde">
         <input class="form-control" style="max-width: 10.5rem" type="date" name="hasta" th:value="${hasta}" aria-label="Hasta">
-        <button class="btn btn-outline-secondary" type="submit"><i class="bi bi-funnel me-1"></i>Filtrar</button>
-        <a class="btn btn-link" th:href="@{/bitacora}">Limpiar</a>
+        <input type="hidden" name="tamano" th:value="${tamano}">
+        <button class="btn btn-secundario" type="submit"><i class="bi bi-funnel me-1"></i>Filtrar</button>
+        <a class="btn btn-secundario" th:href="@{/bitacora}">Limpiar</a>
     </form>
     <div class="panel table-responsive">
-        <table class="table table-hover align-middle mb-0">
+        <table data-sin-paginar class="table table-hover align-middle mb-0">
             <thead>
             <tr>
                 <th>Fecha y hora</th>
@@ -57,13 +58,31 @@
             </tbody>
         </table>
     </div>
-    <nav class="d-flex justify-content-between align-items-center mt-3" th:if="${paginas > 1}" aria-label="Paginación">
-        <a class="btn btn-outline-secondary btn-sm" th:classappend="${pagina == 0} ? 'disabled'"
-           th:href="@{/bitacora(pagina=${pagina - 1}, idUsuario=${idUsuario}, modulo=${modulo}, desde=${desde}, hasta=${hasta})}">Anterior</a>
-        <span class="text-muted" th:text="${'Página ' + (pagina + 1) + ' de ' + paginas}"></span>
-        <a class="btn btn-outline-secondary btn-sm" th:classappend="${pagina + 1 >= paginas} ? 'disabled'"
-           th:href="@{/bitacora(pagina=${pagina + 1}, idUsuario=${idUsuario}, modulo=${modulo}, desde=${desde}, hasta=${hasta})}">Siguiente</a>
-    </nav>
+    <div class="paginador" data-paginador-servidor th:if="${total > 0}">
+        <form class="paginador-tamano" th:action="@{/bitacora}" method="get">
+            <input type="hidden" name="idUsuario" th:value="${idUsuario}">
+            <input type="hidden" name="modulo" th:value="${modulo}">
+            <input type="hidden" name="desde" th:value="${desde}">
+            <input type="hidden" name="hasta" th:value="${hasta}">
+            <label class="paginador-tamano">Mostrar
+                <select class="form-select form-select-sm" name="tamano" aria-label="Registros por página">
+                    <option th:each="n : ${tamanos}" th:value="${n}" th:text="${n}" th:selected="${n == tamano}"></option>
+                </select>
+                por página</label>
+        </form>
+        <span class="paginador-info" th:text="${desdeFila + '–' + hastaFila + ' de ' + total}"></span>
+        <nav class="paginador-botones" aria-label="Paginación">
+            <a class="btn btn-sm btn-secundario" aria-label="Página anterior" th:classappend="${pagina == 0} ? 'disabled'"
+               th:href="@{/bitacora(pagina=${pagina - 1}, tamano=${tamano}, idUsuario=${idUsuario}, modulo=${modulo}, desde=${desde}, hasta=${hasta})}">‹</a>
+            <a th:each="n : ${#numbers.sequence(T(java.lang.Math).max(0, pagina - 2), T(java.lang.Math).min(paginas - 1, pagina + 2))}"
+               class="btn btn-sm" th:classappend="${n == pagina} ? 'btn-principal' : 'btn-secundario'"
+               th:attr="aria-current=${n == pagina} ? 'page' : null"
+               th:href="@{/bitacora(pagina=${n}, tamano=${tamano}, idUsuario=${idUsuario}, modulo=${modulo}, desde=${desde}, hasta=${hasta})}"
+               th:text="${n + 1}"></a>
+            <a class="btn btn-sm btn-secundario" aria-label="Página siguiente" th:classappend="${pagina + 1 >= paginas} ? 'disabled'"
+               th:href="@{/bitacora(pagina=${pagina + 1}, tamano=${tamano}, idUsuario=${idUsuario}, modulo=${modulo}, desde=${desde}, hasta=${hasta})}">›</a>
+        </nav>
+    </div>
 </main>
 <th:block th:replace="~{fragmentos/plantilla :: scripts}"></th:block>
 </body>

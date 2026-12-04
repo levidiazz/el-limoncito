@@ -45,7 +45,7 @@ public class VentaServicio {
     }
 
     public List<Venta> ultimasVentas() {
-        return ventaRepositorio.findTop50ByOrderByFechaHoraDesc();
+        return ventaRepositorio.findTop500ByOrderByFechaHoraDesc();
     }
 
     public Venta buscar(Integer id) {

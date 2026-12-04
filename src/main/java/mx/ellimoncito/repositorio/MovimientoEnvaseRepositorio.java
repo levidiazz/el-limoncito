@@ -6,7 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface MovimientoEnvaseRepositorio extends JpaRepository<MovimientoEnvase, Integer> {
 
-    List<MovimientoEnvase> findTop20ByOrderByFechaHoraDesc();
+    List<MovimientoEnvase> findTop500ByOrderByFechaHoraDesc();
 
     boolean existsByTipoEnvaseId(Integer idTipoEnvase);
 }
