@@ -13,6 +13,7 @@ import mx.ellimoncito.repositorio.ReporteRepositorio.EnvaseFila;
 import mx.ellimoncito.repositorio.ReporteRepositorio.ExistenciaFila;
 import mx.ellimoncito.repositorio.ReporteRepositorio.MasVendido;
 import mx.ellimoncito.repositorio.ReporteRepositorio.MermaFila;
+import mx.ellimoncito.repositorio.ReporteRepositorio.PuntoPrediccion;
 import mx.ellimoncito.repositorio.ReporteRepositorio.ResumenDia;
 import mx.ellimoncito.repositorio.ReporteRepositorio.VentaPeriodo;
 import org.springframework.stereotype.Service;
@@ -21,7 +22,8 @@ import org.springframework.stereotype.Service;
 public class ReporteServicio {
 
     public record Panel(ResumenDia hoy, ResumenDia ayer, long unidadesMermaMes, List<ExistenciaFila> bajoMinimo,
-                        List<VentaPeriodo> ultimosDias, List<MasVendido> masVendidosSemana, List<EnvaseFila> envases) {
+                        List<VentaPeriodo> ultimosDias, List<MasVendido> masVendidosSemana, List<EnvaseFila> envases,
+                        List<PuntoPrediccion> prediccion) {
 
         public int totalVacios() {
             return envases.stream().mapToInt(EnvaseFila::vaciosEnBodega).sum();
@@ -42,7 +44,6 @@ public class ReporteServicio {
     }
 
     private static final DateTimeFormatter FECHA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-    private static final DateTimeFormatter FECHA_HORA = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
     private static final Locale MEXICO = Locale.forLanguageTag("es-MX");
 
     private final ReporteRepositorio reporteRepositorio;
@@ -59,7 +60,8 @@ public class ReporteServicio {
         return new Panel(reporteRepositorio.resumenDelDia(hoy), reporteRepositorio.resumenDelDia(hoy.minusDays(1)),
                 reporteRepositorio.unidadesMerma(hoy.withDayOfMonth(1), hoy), bajo,
                 reporteRepositorio.ventasPorPeriodo("day", hoy.minusDays(6), hoy),
-                reporteRepositorio.masVendidos(hoy.minusDays(6), hoy, 5), reporteRepositorio.envases());
+                reporteRepositorio.masVendidos(hoy.minusDays(6), hoy, 5), reporteRepositorio.envases(),
+                reporteRepositorio.prediccionProximosDias(hoy));
     }
 
     public ReporteVentas ventas(String unidad, LocalDate desde, LocalDate hasta) {
@@ -144,8 +146,7 @@ public class ReporteServicio {
     }
 
     private List<String> encabezado(LocalDate desde, LocalDate hasta) {
-        return List.of("Periodo: del " + desde.format(FECHA) + " al " + hasta.format(FECHA),
-                "Generado: " + java.time.LocalDateTime.now().format(FECHA_HORA));
+        return List.of("Periodo: del " + desde.format(FECHA) + " al " + hasta.format(FECHA));
     }
 
     private String dinero(BigDecimal valor) {

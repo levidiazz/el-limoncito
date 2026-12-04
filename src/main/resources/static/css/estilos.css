@@ -1544,3 +1544,14 @@ form[data-registro] .form-select:disabled {
 .enlace-codigo {
     white-space: nowrap;
 }
+
+.table.tabla-ficha > tbody > tr > th,
+.table.tabla-ficha > tbody > tr > td {
+    text-align: left !important;
+}
+
+.table.tabla-ficha > tbody > tr > th {
+    width: 14rem;
+    color: var(--tinta-suave, #4a5a40);
+    font-weight: 600;
+}

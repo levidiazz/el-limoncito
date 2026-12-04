@@ -39,6 +39,10 @@ public class BitacoraServicio {
     }
 
     @Transactional(readOnly = true)
+    public Bitacora buscarPorId(Integer id) {
+        return bitacoraRepositorio.findById(id).orElse(null);
+    }
+
     public long contar(Integer idUsuario, String modulo, LocalDate desde, LocalDate hasta) {
         return bitacoraRepositorio.contar(valor(idUsuario), texto(modulo), inicio(desde), fin(hasta));
     }

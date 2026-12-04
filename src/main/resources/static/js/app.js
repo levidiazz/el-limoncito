@@ -93,6 +93,7 @@ document.addEventListener("DOMContentLoaded", function () {
                         estadoUsuario.textContent = datos.disponible ? "Nombre de usuario disponible." : "Ese nombre de usuario ya existe.";
                         estadoUsuario.className = "form-text " + (datos.disponible ? "estado-coincide" : "estado-difiere");
                         campoUsuario.setCustomValidity(datos.disponible ? "" : "Ese nombre de usuario ya existe.");
+                        campoUsuario.dispatchEvent(new Event("validez"));
                     })
                     .catch(function () { estadoUsuario.textContent = ""; });
             }, 350);
@@ -504,6 +505,7 @@ document.addEventListener("DOMContentLoaded", function () {
             };
             campo.addEventListener("input", revisar);
             campo.addEventListener("change", revisar);
+            campo.addEventListener("validez", revisar);
             campo.addEventListener("blur", function () {
                 if (esObligatorio(campo) && estaVacio(campo)) {
                     marcarError(campo, "Este campo es obligatorio.");

@@ -1,5 +1,6 @@
 import argparse
 import json
+import math
 import sys
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
@@ -34,6 +35,10 @@ def modelo_activo(cursor):
     cursor.execute(
         "SELECT id_modelo, algoritmo, error_mae FROM modelo_prediccion WHERE activo = TRUE ORDER BY id_modelo DESC LIMIT 1")
     return cursor.fetchone()
+
+
+def entero(valor):
+    return int(math.floor(float(valor) + 0.5))
 
 
 def pronosticar_producto(historia, algoritmo, modelo, columnas, fechas_futuras, minimo_fecha, id_producto, productos):
@@ -91,8 +96,9 @@ def generar(conexion, ventas):
             continue
         for fecha, estimado in pronosticar_producto(historia, algoritmo, modelo, columnas, fechas_futuras,
                                                     minimo_fecha, producto, productos):
-            filas.append((id_modelo, int(producto), fecha.date(), round(estimado, 2),
-                          round(max(0.0, estimado - mae), 2), round(estimado + mae, 2)))
+            unidades = max(0, entero(estimado))
+            filas.append((id_modelo, int(producto), fecha.date(), unidades,
+                          max(0, entero(estimado - mae)), max(unidades, entero(estimado + mae))))
     with conexion.cursor() as cursor:
         cursor.executemany(
             """

@@ -44,6 +44,8 @@ public class PdfTabla {
             for (String linea : lineas) {
                 documento.add(new Paragraph(linea, fuenteTexto));
             }
+            documento.add(new Paragraph("Generado el " + java.time.LocalDateTime.now(java.time.ZoneId.of("America/Mexico_City"))
+                    .format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")), fuenteTexto));
             documento.add(new Paragraph(" ", fuenteTexto));
         } catch (DocumentException e) {
             throw new IllegalStateException("No se pudo crear el PDF.", e);

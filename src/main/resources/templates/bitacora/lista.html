@@ -31,7 +31,7 @@
         <input class="form-control" style="max-width: 10.5rem" type="date" name="hasta" th:value="${hasta}" aria-label="Hasta">
         <input type="hidden" name="tamano" th:value="${tamano}">
         <button class="btn btn-secundario" type="submit"><i class="bi bi-funnel me-1"></i>Filtrar</button>
-        <a class="btn btn-secundario" th:href="@{/bitacora}">Limpiar</a>
+        <a class="btn btn-secundario" th:href="@{/bitacora}">Limpiar filtros</a>
     </form>
     <div class="panel table-responsive">
         <table data-sin-paginar class="table table-hover align-middle mb-0">
@@ -42,6 +42,7 @@
                 <th>Módulo</th>
                 <th>Acción</th>
                 <th>Detalle</th>
+                <th class="text-end">Acciones</th>
             </tr>
             </thead>
             <tbody>
@@ -50,10 +51,12 @@
                 <td th:text="${b.usuario.usuario}"></td>
                 <td th:text="${b.moduloLegible}"></td>
                 <td><span class="badge text-bg-light" th:text="${b.accion}"></span></td>
-                <td th:text="${b.detalle}"></td>
+                <td th:text="${b.detalle == null ? '' : #strings.abbreviate(b.detalle, 70)}"></td>
+                <td class="text-end"><a class="btn btn-sm btn-secundario"
+                       th:href="@{/bitacora/{id}(id=${b.id}, idUsuario=${idUsuario}, modulo=${modulo}, desde=${desde}, hasta=${hasta}, pagina=${pagina}, tamano=${tamano})}">Ver detalle</a></td>
             </tr>
             <tr th:if="${registros.isEmpty()}">
-                <td colspan="5" class="text-center text-muted py-4">No hay registros con esos filtros.</td>
+                <td colspan="6" class="text-center text-muted py-4" th:text="${filtrado ? 'Sin resultados' : 'Sin registros'}">Sin registros</td>
             </tr>
             </tbody>
         </table>

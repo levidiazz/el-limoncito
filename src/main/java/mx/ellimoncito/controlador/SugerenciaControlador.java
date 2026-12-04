@@ -31,6 +31,7 @@ public class SugerenciaControlador {
         }
         modelo.addAttribute("pendientes", sugerenciaServicio.pendientesPorProveedor());
         modelo.addAttribute("aceptadas", sugerenciaServicio.aceptadasPorProveedor());
+        modelo.addAttribute("descartadas", sugerenciaServicio.descartadasPorProveedor());
         return "sugerencias/lista";
     }
 

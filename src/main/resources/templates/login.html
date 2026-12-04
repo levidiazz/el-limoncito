@@ -26,6 +26,7 @@
                 <div class="alert alert-danger" th:if="${param.bloqueado}" data-autocerrar="8000">La cuenta está bloqueada. Solicita al administrador que la desbloquee.</div>
                 <div class="alert alert-warning" th:if="${param.inactivo}" data-autocerrar="8000">La cuenta está dada de baja.</div>
                 <div class="alert alert-success" th:if="${param.salida}" data-autocerrar="5000">Cerraste sesión correctamente.</div>
+                <div class="alert alert-success" th:if="${param.restaurado}" data-autocerrar="8000">La base de datos se restauró correctamente. Inicia sesión de nuevo.</div>
                 <div class="mb-3">
                     <label class="form-label" for="username">Usuario</label>
                     <input class="form-control" id="username" name="username" type="text" autocomplete="username" autofocus required>

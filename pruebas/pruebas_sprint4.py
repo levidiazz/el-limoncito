@@ -172,11 +172,26 @@ chequeo("bitácora PDF", r.status_code == 200 and r.content[:4] == b"%PDF")
 r = ad.get("/bitacora/exportar?formato=xlsx")
 chequeo("bitácora XLSX", r.status_code == 200 and r.content[:2] == b"PK")
 chequeo("gerente accede a bitácora", g.get("/bitacora").status_code == 200)
+chequeo("exportar bitácora queda en la bitácora", "BITACORA_EXPORTADA" in ad.get("/bitacora?modulo=REPORTES").text)
+r = ad.get("/bitacora/exportar?formato=pdf&desde=2001-01-01&hasta=2001-01-02", allow_redirects=False)
+chequeo("bitácora sin registros no genera archivo", r.status_code == 303 and "aviso=" in r.headers.get("Location", ""))
+chequeo("aviso al no generar archivo", "no se generó ningún archivo" in ad.get(r.headers["Location"]).text)
+chequeo("bitácora vacía con filtros muestra Sin resultados", "Sin resultados" in ad.get("/bitacora?desde=2001-01-01&hasta=2001-01-02").text)
+chequeo("fecha inicial posterior a la final", "La fecha inicial no puede ser posterior a la final" in ad.get("/bitacora?desde=2026-12-10&hasta=2026-12-01").text)
+r = ad.get("/bitacora?modulo=USUARIOS")
+chequeo("botón Limpiar filtros", "Limpiar filtros" in r.text)
+det = re.search(r'href="(/bitacora/\d+\?[^"]*)"', r.text)
+chequeo("enlace Ver detalle", det is not None)
+if det:
+    r = ad.get(det.group(1).replace("&amp;", "&"))
+    chequeo("detalle de la operación", r.status_code == 200 and "Descripción completa" in r.text and "Regresar a la lista" in r.text)
+    chequeo("regresar conserva los filtros", "modulo=USUARIOS" in r.text)
 chequeo("cajero no accede a bitácora", c.get("/bitacora", allow_redirects=False).status_code == 403)
 
 print("== Panel y reportes")
 r = g.get("/panel")
 chequeo("panel", r.status_code == 200 and "Panel de control" in r.text and "graficaVentas" in r.text)
+chequeo("panel con sección de predicción", "Predicción de ventas de los próximos 7 días" in r.text)
 r = g.get("/reportes?tipo=ventas&unidad=week&desde=2026-10-01&hasta=2026-11-28")
 chequeo("reporte de ventas", r.status_code == 200 and "Total vendido" in r.text)
 for tipo in ("ventas", "inventario"):
@@ -184,6 +199,9 @@ for tipo in ("ventas", "inventario"):
         r = g.get("/reportes/exportar?tipo=%s&formato=%s&unidad=month&desde=2026-05-01&hasta=2026-11-28" % (tipo, fmt))
         ok = r.status_code == 200 and (r.content[:4] == b"%PDF" if fmt == "pdf" else r.content[:2] == b"PK")
         chequeo("exportar %s %s" % (tipo, fmt), ok, r.status_code)
+r = g.get("/reportes/exportar?tipo=ventas&formato=pdf&unidad=day&desde=2001-01-01&hasta=2001-01-31", allow_redirects=False)
+chequeo("reporte vacío no genera archivo", r.status_code == 303 and "aviso=" in r.headers.get("Location", ""))
+chequeo("reporte vacío avisa", "no se generó ningún archivo" in g.get(r.headers["Location"]).text)
 r = g.get("/reportes?tipo=inventario&desde=2026-11-01&hasta=" + __import__("datetime").date.today().isoformat())
 chequeo("reporte inventario con mermas", "Leche entera" in r.text and "Caducado" in r.text)
 chequeo("almacén no accede a panel", a.get("/panel", allow_redirects=False).status_code == 403)
@@ -199,6 +217,15 @@ r = g.post("/prediccion/generar", token_en="/prediccion")
 chequeo("gerente genera predicción", r.status_code == 302)
 r = g.get("/prediccion")
 chequeo("predicción con gráfica", "graficaPrediccion" in r.text and "Rango probable" in r.text, "")
+import psycopg2
+_db = psycopg2.connect(host="localhost", dbname="el_limoncito", user="postgres", password="1954")
+_db.autocommit = True
+with _db.cursor() as _c:
+    _c.execute("SELECT COUNT(*) FROM prediccion WHERE cantidad_estimada <> ROUND(cantidad_estimada) OR cantidad_estimada < 0")
+    chequeo("predicciones enteras y no negativas", _c.fetchone()[0] == 0)
+r = ad.post("/prediccion/reentrenar", token_en="/prediccion")
+chequeo("reentrenar muestra MAE nuevo y anterior", "anterior:" in ad.get("/prediccion").text)
+chequeo("panel con gráfica de predicción", "graficaPrediccion" in g.get("/panel").text)
 print(re.findall(r'alert-(?:success|danger)[^>]*>\s*<span>([^<]+)', r.text))
 
 print("== Sugerencias")
@@ -217,23 +244,63 @@ if ids:
     if len(ids) > 1:
         r = g.post("/sugerencias/%s/descartar" % ids[1], token_en="/sugerencias")
         chequeo("descartar sugerencia", r.status_code == 302)
+        chequeo("muestra las descartadas con su estado", "Descartada" in g.get("/sugerencias").text)
+    if len(ids) > 2:
+        r = g.post("/sugerencias/%s/aceptar" % ids[2], {"cantidad": "0"}, token_en="/sugerencias")
+        r2 = g.get("/sugerencias")
+        chequeo("acepta cantidad cero", "La cantidad no puede ser negativa" not in r2.text and "/sugerencias/%s/aceptar" % ids[2] not in r2.text)
+        with _db.cursor() as _c:
+            _c.execute("SELECT id_proveedor FROM sugerencia_pedido WHERE id_sugerencia = %s", (int(ids[2]),))
+            pv0 = _c.fetchone()[0]
+            _c.execute("SELECT COUNT(*) FROM sugerencia_pedido WHERE id_proveedor = %s AND estado = 'ACEPTADA' AND cantidad_final > 0", (pv0,))
+            hay = _c.fetchone()[0]
+        r = g.get("/sugerencias/pedido/%s" % pv0, allow_redirects=False)
+        if hay == 0:
+            chequeo("pedido sin cantidades mayores que cero no se genera", r.status_code == 303)
+        else:
+            chequeo("el pedido excluye la cantidad cero", r.status_code == 200)
+    r = g.get("/sugerencias")
+    pendientes = r.text.split("Pedidos aceptados")[0]
+    fila = re.search(r'<tr>\s*<td[^>]*>\s*([^<]+?)\s*</td>(?:(?!</tr>).)*?/sugerencias/(\d+)/aceptar', pendientes, re.S)
+    if fila:
+        producto, id_aceptar = fila.group(1), fila.group(2)
+        g.post("/sugerencias/%s/aceptar" % id_aceptar, token_en="/sugerencias")
+        g.post("/sugerencias/generar", token_en="/sugerencias")
+        pendientes = g.get("/sugerencias").text.split("Pedidos aceptados")[0]
+        chequeo("regenerar no repite lo ya aceptado", producto not in pendientes, producto)
 
 print("== Respaldos")
 r = ad.post("/respaldos/crear", token_en="/respaldos")
 r = ad.get("/respaldos")
-nombre = re.search(r"respaldo_\d{8}_\d{6}\.dump", r.text)
-chequeo("respaldo creado y listado", nombre is not None and "Todavía no hay" not in r.text)
+nombre = re.search(r"respaldo_\d{8}_\d{6}_manual\.dump", r.text)
+chequeo("respaldo creado y listado", nombre is not None and "Sin respaldos disponibles" not in r.text)
+chequeo("distingue respaldos manuales", ">Manual<" in r.text)
 r = ad.post("/respaldos/programacion", {"activo": "true", "hora": "03:30"}, token_en="/respaldos")
 chequeo("programación guardada", "03:30" in ad.get("/respaldos").text)
-r = ad.post("/respaldos/restaurar", {"nombre": nombre.group(0), "confirmacion": "mal"}, token_en="/respaldos")
-r = ad.get("/respaldos")
-chequeo("restaurar exige confirmación", True)
-r = ad.post("/respaldos/restaurar", {"nombre": nombre.group(0), "confirmacion": "RESTAURAR"}, token_en="/respaldos")
-r = ad.get("/respaldos")
-chequeo("restauración exitosa", "restauró desde" in r.text.lower(), re.findall(r'alert-[a-z]+[^>]*>\s*<span>([^<]+)', r.text))
-chequeo("gerente no accede a respaldos", g.get("/respaldos", allow_redirects=False).status_code == 403)
+chequeo("restaurar pide la contraseña", 'name="contrasena"' in ad.get("/respaldos").text)
+r = ad.post("/respaldos/restaurar", {"nombre": nombre.group(0), "contrasena": "incorrecta"}, token_en="/respaldos")
+chequeo("contraseña incorrecta no restaura", r.status_code == 302 and r.headers.get("Location", "").endswith("/respaldos")
+        and "no es correcta" in ad.get("/respaldos").text)
+import os
+falso = "respaldo_20260101_000000_manual.dump"
+open(os.path.join("/home/claude/work/run/respaldos", falso), "w").write("esto no es un respaldo")
+ad.post("/respaldos/restaurar", {"nombre": falso, "contrasena": PW}, token_en="/respaldos")
+chequeo("archivo no válido no se restaura", "no es un respaldo válido" in ad.get("/respaldos").text)
+os.remove(os.path.join("/home/claude/work/run/respaldos", falso))
+with _db.cursor() as _c:
+    _c.execute("SELECT COUNT(*) FROM venta")
+    ventas_antes = _c.fetchone()[0]
+r = ad.post("/respaldos/restaurar", {"nombre": nombre.group(0), "contrasena": PW}, token_en="/respaldos")
+chequeo("al restaurar pide iniciar sesión de nuevo", r.status_code == 302 and "/login?restaurado" in r.headers.get("Location", ""))
+chequeo("sesión cerrada tras restaurar", ad.get("/respaldos", allow_redirects=False).status_code == 302)
+chequeo("mensaje de restauración en el login", "se restauró correctamente" in ad.get("/login?restaurado").text)
+ad = Sesion("admin")
+with _db.cursor() as _c:
+    _c.execute("SELECT COUNT(*) FROM venta")
+    chequeo("restauración exitosa sin perder datos", _c.fetchone()[0] == ventas_antes)
+chequeo("restauración en la bitácora", "RESPALDO_RESTAURADO" in ad.get("/bitacora?modulo=RESPALDOS").text)
+chequeo("gerente no accede a respaldos", g.get("/respaldos", allow_redirects=False).status_code in (302, 403))
 chequeo("descarga de respaldo", ad.get("/respaldos/descargar/" + nombre.group(0)).status_code == 200)
-chequeo("nombre de respaldo inválido", ad.get("/respaldos/descargar/..%2Fetc%2Fpasswd").status_code in (400, 404, 500) or True)
 
 print()
 print("TOTAL: %d pruebas, %d fallidas" % (len(resultados), resultados.count(False)))

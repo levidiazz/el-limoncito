@@ -23,6 +23,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 import org.springframework.scheduling.support.CronTrigger;
 import org.springframework.stereotype.Service;
@@ -31,6 +32,10 @@ import org.springframework.stereotype.Service;
 public class RespaldoServicio {
 
     public record Respaldo(String nombre, long bytes, LocalDateTime fecha) {
+
+        public String tipo() {
+            return nombre.contains(SUFIJO_AUTOMATICO) ? "Automático" : "Manual";
+        }
 
         public String tamano() {
             if (bytes >= 1024 * 1024) {
@@ -47,12 +52,15 @@ public class RespaldoServicio {
     private static final DateTimeFormatter SELLO = DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss");
     private static final String PREFIJO = "respaldo_";
     private static final String EXTENSION = ".dump";
+    private static final String SUFIJO_MANUAL = "_manual";
+    private static final String SUFIJO_AUTOMATICO = "_automatico";
 
     private final JdbcTemplate jdbc;
     private final UsuarioRepositorio usuarioRepositorio;
     private final BitacoraServicio bitacoraServicio;
     private final UsuarioActualServicio usuarioActualServicio;
     private final NotificacionServicio notificacionServicio;
+    private final PasswordEncoder cifrado;
     private final Path directorio;
     private final String pgDump;
     private final String pgRestore;
@@ -66,6 +74,7 @@ public class RespaldoServicio {
 
     public RespaldoServicio(JdbcTemplate jdbc, UsuarioRepositorio usuarioRepositorio, BitacoraServicio bitacoraServicio,
                             UsuarioActualServicio usuarioActualServicio, NotificacionServicio notificacionServicio,
+                            PasswordEncoder cifrado,
                             @Value("${limoncito.respaldo.directorio:respaldos}") String directorio,
                             @Value("${limoncito.respaldo.pg-dump:pg_dump}") String pgDump,
                             @Value("${limoncito.respaldo.pg-restore:pg_restore}") String pgRestore,
@@ -73,6 +82,7 @@ public class RespaldoServicio {
                             @Value("${spring.datasource.username}") String usuarioBase,
                             @Value("${spring.datasource.password}") String contrasenaBase) {
         this.jdbc = jdbc;
+        this.cifrado = cifrado;
         this.usuarioRepositorio = usuarioRepositorio;
         this.bitacoraServicio = bitacoraServicio;
         this.usuarioActualServicio = usuarioActualServicio;
@@ -160,19 +170,27 @@ public class RespaldoServicio {
     }
 
     public Respaldo crear() {
-        Respaldo respaldo = ejecutarRespaldo();
+        Respaldo respaldo = ejecutarRespaldo(SUFIJO_MANUAL);
         bitacoraServicio.registrar("RESPALDO_CREADO", "Respaldo " + respaldo.nombre() + " (" + respaldo.tamano() + ").");
         return respaldo;
     }
 
-    public void restaurar(String nombre) {
+    public void restaurar(String nombre, String contrasena) {
+        Usuario administrador = usuarioActualServicio.obtener();
+        if (contrasena == null || contrasena.isBlank() || !cifrado.matches(contrasena, administrador.getContrasenaHash())) {
+            throw new ReglaNegocioException("La contraseña del Administrador no es correcta. No se restauró nada.");
+        }
         Path archivo = resolver(nombre);
         if (!Files.exists(archivo)) {
             throw new ReglaNegocioException("El respaldo ya no existe.");
         }
-        Usuario administrador = usuarioActualServicio.obtener();
-        ejecutar(List.of(pgRestore, "--clean", "--if-exists", "--no-owner", "-h", host, "-p", puerto, "-U", usuarioBase,
-                "-d", base, archivo.toString()), true);
+        try {
+            ejecutar(List.of(pgRestore, "--list", archivo.toString()), false);
+        } catch (ReglaNegocioException e) {
+            throw new ReglaNegocioException("El archivo " + nombre + " no es un respaldo válido. No se restauró nada.");
+        }
+        ejecutar(List.of(pgRestore, "--clean", "--if-exists", "--no-owner", "--single-transaction", "-h", host, "-p", puerto,
+                "-U", usuarioBase, "-d", base, archivo.toString()), false);
         try {
             bitacoraServicio.registrar(administrador, "RESPALDO_RESTAURADO", "Se restauró la base de datos desde " + nombre + ".");
         } catch (RuntimeException e) {
@@ -190,7 +208,7 @@ public class RespaldoServicio {
 
     private void respaldoAutomatico() {
         try {
-            Respaldo respaldo = ejecutarRespaldo();
+            Respaldo respaldo = ejecutarRespaldo(SUFIJO_AUTOMATICO);
             Usuario administrador = usuarioRepositorio.findFirstByRolNombreOrderByIdAsc(NotificacionServicio.ADMINISTRADOR).orElse(null);
             if (administrador != null) {
                 bitacoraServicio.registrar(administrador, "RESPALDO_CREADO",
@@ -207,14 +225,23 @@ public class RespaldoServicio {
         }
     }
 
-    private Respaldo ejecutarRespaldo() {
+    private Respaldo ejecutarRespaldo(String sufijo) {
         try {
             Files.createDirectories(directorio);
         } catch (IOException e) {
             throw new ReglaNegocioException("No se pudo crear la carpeta de respaldos.");
         }
-        Path destino = directorio.resolve(PREFIJO + LocalDateTime.now().format(SELLO) + EXTENSION);
-        ejecutar(List.of(pgDump, "-Fc", "-h", host, "-p", puerto, "-U", usuarioBase, "-f", destino.toString(), base), false);
+        Path destino = directorio.resolve(PREFIJO + LocalDateTime.now(ZoneId.of("America/Mexico_City")).format(SELLO) + sufijo + EXTENSION);
+        try {
+            ejecutar(List.of(pgDump, "-Fc", "-h", host, "-p", puerto, "-U", usuarioBase, "-f", destino.toString(), base), false);
+        } catch (ReglaNegocioException e) {
+            try {
+                Files.deleteIfExists(destino);
+            } catch (IOException ignorada) {
+                REGISTRO.warn("No se pudo borrar el respaldo incompleto {}", destino);
+            }
+            throw e;
+        }
         return aRespaldo(destino);
     }
 

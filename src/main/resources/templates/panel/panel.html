@@ -55,6 +55,11 @@
             </div>
         </div>
     </div>
+    <div class="panel mt-3">
+        <h2 class="h6">Predicción de ventas de los próximos 7 días</h2>
+        <div class="grafica-caja" th:if="${!panel.prediccion.isEmpty()}"><canvas id="graficaPrediccion" aria-label="Unidades estimadas de los próximos 7 días" role="img"></canvas></div>
+        <p class="text-muted mb-0" th:if="${panel.prediccion.isEmpty()}">Aún no hay una predicción vigente. Genérala en <a th:href="@{/prediccion}">Predicción de ventas</a>.</p>
+    </div>
     <div class="panel mt-3" th:if="${!panel.bajoMinimo.isEmpty()}">
         <h2 class="h6">Productos que necesitan reposición</h2>
         <table data-sin-paginar class="table align-middle mb-0">
@@ -80,6 +85,15 @@
         data: { labels: etiquetas, datasets: [{ label: "Ventas ($)", data: totales, backgroundColor: "#3f8a2a", borderRadius: 4 }] },
         options: { maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
     });
+    var fechasPrediccion = /*[[${panel.prediccion.![fecha.toString()]}]]*/ [];
+    var unidadesPrediccion = /*[[${panel.prediccion.![unidades]}]]*/ [];
+    if (document.getElementById("graficaPrediccion")) {
+        new Chart(document.getElementById("graficaPrediccion"), {
+            type: "line",
+            data: { labels: fechasPrediccion, datasets: [{ label: "Unidades estimadas", data: unidadesPrediccion, borderColor: "#d8c830", backgroundColor: "#d8c830", borderDash: [6, 4], tension: 0.25 }] },
+            options: { maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, title: { display: true, text: "Unidades" } } } }
+        });
+    }
 </script>
 </body>
 </html>

@@ -1,5 +1,7 @@
 package mx.ellimoncito.controlador;
 
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import mx.ellimoncito.servicio.ReglaNegocioException;
@@ -60,17 +62,20 @@ public class RespaldoControlador {
     }
 
     @PostMapping("/restaurar")
-    public String restaurar(@RequestParam String nombre, @RequestParam String confirmacion, RedirectAttributes mensajes) {
+    public String restaurar(@RequestParam String nombre, @RequestParam(required = false) String contrasena,
+                            HttpServletRequest peticion, RedirectAttributes mensajes) {
         try {
-            if (!"RESTAURAR".equals(confirmacion.trim())) {
-                throw new ReglaNegocioException("Escribe RESTAURAR para confirmar.");
-            }
-            respaldoServicio.restaurar(nombre);
-            mensajes.addFlashAttribute("exito", "La base de datos se restauró desde " + nombre + ".");
+            respaldoServicio.restaurar(nombre, contrasena);
         } catch (ReglaNegocioException e) {
             mensajes.addFlashAttribute("error", e.getMessage());
+            return "redirect:/respaldos";
         }
-        return "redirect:/respaldos";
+        try {
+            peticion.logout();
+        } catch (ServletException e) {
+            peticion.getSession().invalidate();
+        }
+        return "redirect:/login?restaurado";
     }
 
     @GetMapping("/descargar/{nombre}")

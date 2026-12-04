@@ -78,9 +78,12 @@ public class PrediccionServicio {
     }
 
     public String reentrenar() {
+        String anterior = vista().modelo().filter(m -> m.mae() != null)
+                .map(m -> m.mae().setScale(3, java.math.RoundingMode.HALF_UP).toPlainString() + " con " + m.algoritmo())
+                .orElse("sin versión anterior");
         JsonNode resultado = ejecutar("--reentrenar");
-        String detalle = "Modelo reentrenado. Ganador: " + resultado.path("modelo").asText() + " (MAE "
-                + resultado.path("mae").asText() + ").";
+        String detalle = "Modelo reentrenado. Ganador: " + resultado.path("modelo").asText() + ". MAE nuevo: "
+                + resultado.path("mae").asText() + " (anterior: " + anterior + ").";
         bitacoraServicio.registrar("PREDICCION_REENTRENADA", detalle);
         return detalle;
     }

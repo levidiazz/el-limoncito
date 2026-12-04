@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/plantilla :: cabecera('Detalle de la operación')}"></head>
+<body>
+<nav th:replace="~{fragmentos/plantilla :: menu}"></nav>
+<main class="container">
+    <div class="encabezado-pagina">
+        <div>
+            <h1 class="h4">Detalle de la operación</h1>
+            <p>Registro de solo lectura de la bitácora del sistema.</p>
+        </div>
+        <div class="acciones">
+            <a class="btn btn-secundario"
+               th:href="@{/bitacora(idUsuario=${idUsuario}, modulo=${modulo}, desde=${desde}, hasta=${hasta}, pagina=${pagina}, tamano=${tamano})}"><i class="bi bi-arrow-left me-1"></i>Regresar a la lista</a>
+        </div>
+    </div>
+    <div class="panel">
+        <table data-sin-paginar class="table align-middle mb-0 tabla-ficha">
+            <tbody>
+            <tr><th>Fecha</th><td th:text="${#temporals.format(registro.fechaHora, 'dd/MM/yyyy')}"></td></tr>
+            <tr><th>Hora</th><td th:text="${#temporals.format(registro.fechaHora, 'HH:mm:ss')}"></td></tr>
+            <tr><th>Usuario</th><td th:text="${registro.usuario.usuario + ' — ' + registro.usuario.nombreCompleto}"></td></tr>
+            <tr><th>Módulo</th><td th:text="${registro.moduloLegible}"></td></tr>
+            <tr><th>Acción</th><td th:text="${registro.accion}"></td></tr>
+            <tr><th>Descripción completa</th><td style="white-space: pre-wrap" th:text="${registro.detalle == null ? 'Sin descripción' : registro.detalle}"></td></tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+<th:block th:replace="~{fragmentos/plantilla :: scripts}"></th:block>
+</body>
+</html>

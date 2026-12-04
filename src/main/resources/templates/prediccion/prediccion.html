@@ -61,8 +61,8 @@
                 <tbody>
                 <tr th:each="e : ${estimados}">
                     <td th:text="${#temporals.format(e.fecha, 'EEEE dd/MM/yyyy')}"></td>
-                    <td class="cifra-derecha fw-semibold" th:text="${#numbers.formatDecimal(e.estimado, 1, 1)}"></td>
-                    <td class="cifra-derecha" th:text="${#numbers.formatDecimal(e.inferior, 1, 1) + ' a ' + #numbers.formatDecimal(e.superior, 1, 1)}"></td>
+                    <td class="cifra-derecha fw-semibold" th:text="${#numbers.formatDecimal(e.estimado, 1, 0)}"></td>
+                    <td class="cifra-derecha" th:text="${#numbers.formatDecimal(e.inferior, 1, 0) + ' a ' + #numbers.formatDecimal(e.superior, 1, 0)}"></td>
                 </tr>
                 </tbody>
             </table>

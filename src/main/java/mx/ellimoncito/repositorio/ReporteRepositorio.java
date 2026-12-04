@@ -32,6 +32,9 @@ public class ReporteRepositorio {
     public record EnvaseFila(String tipo, int vaciosEnBodega, long pendientesConClientes) {
     }
 
+    public record PuntoPrediccion(LocalDate fecha, BigDecimal unidades) {
+    }
+
     public record ResumenDia(long ventas, BigDecimal total) {
     }
 
@@ -126,6 +129,18 @@ public class ReporteRepositorio {
                 """,
                 (rs, n) -> new ResumenDia(rs.getLong("ventas"), rs.getBigDecimal("total")),
                 inicio(dia), fin(dia));
+    }
+
+    public List<PuntoPrediccion> prediccionProximosDias(LocalDate desde) {
+        return jdbc.query("""
+                SELECT pr.fecha_objetivo, SUM(pr.cantidad_estimada) AS unidades
+                FROM prediccion pr
+                WHERE pr.fecha_generacion = (SELECT MAX(x.fecha_generacion) FROM prediccion x WHERE x.id_producto = pr.id_producto)
+                GROUP BY pr.fecha_objetivo
+                ORDER BY pr.fecha_objetivo
+                LIMIT 7
+                """,
+                (rs, n) -> new PuntoPrediccion(rs.getDate("fecha_objetivo").toLocalDate(), rs.getBigDecimal("unidades")));
     }
 
     public long unidadesMerma(LocalDate desde, LocalDate hasta) {
