@@ -19,7 +19,7 @@ public class LoteFormulario {
 
     @NotNull(message = "El costo unitario es obligatorio.")
     @DecimalMin(value = "0.00", message = "El costo no puede ser negativo.")
-    @Digits(integer = 8, fraction = 2, message = "El costo admite máximo 2 decimales.")
+    @Digits(integer = 8, fraction = 2, message = "El costo admite hasta 8 cifras enteras y 2 decimales (máximo 99,999,999.99).")
     private BigDecimal costoUnitario;
 
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)

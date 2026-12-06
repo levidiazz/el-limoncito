@@ -5,6 +5,7 @@ import mx.ellimoncito.formulario.ProveedorFormulario;
 import mx.ellimoncito.modelo.Proveedor;
 import mx.ellimoncito.repositorio.ProveedorRepositorio;
 import org.springframework.stereotype.Service;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -43,10 +44,13 @@ public class ProveedorServicio {
 
     @Transactional
     public Proveedor registrar(ProveedorFormulario formulario) {
+        if (proveedorRepositorio.existsByNombreIgnoreCase(formulario.getNombre().trim())) {
+            throw new ReglaNegocioException("Ya existe un proveedor con ese nombre.");
+        }
         Proveedor proveedor = new Proveedor();
         aplicar(proveedor, formulario);
         proveedor.setActivo(true);
-        Proveedor guardado = proveedorRepositorio.save(proveedor);
+        Proveedor guardado = guardar(proveedor);
         bitacoraServicio.registrar("PROVEEDOR_ALTA", "Se registró al proveedor " + guardado.getNombre() + ".");
         return guardado;
     }
@@ -54,8 +58,11 @@ public class ProveedorServicio {
     @Transactional
     public Proveedor modificar(Integer id, ProveedorFormulario formulario) {
         Proveedor proveedor = buscar(id);
+        if (proveedorRepositorio.existsByNombreIgnoreCaseAndIdNot(formulario.getNombre().trim(), id)) {
+            throw new ReglaNegocioException("Ya existe otro proveedor con ese nombre.");
+        }
         aplicar(proveedor, formulario);
-        Proveedor guardado = proveedorRepositorio.save(proveedor);
+        Proveedor guardado = guardar(proveedor);
         bitacoraServicio.registrar("PROVEEDOR_MODIFICACION", "Se modificó al proveedor " + guardado.getNombre() + ".");
         return guardado;
     }
@@ -84,5 +91,13 @@ public class ProveedorServicio {
 
     private String vacioANulo(String valor) {
         return valor == null || valor.isBlank() ? null : valor.trim();
+    }
+
+    private Proveedor guardar(Proveedor proveedor) {
+        try {
+            return proveedorRepositorio.saveAndFlush(proveedor);
+        } catch (DataIntegrityViolationException e) {
+            throw new ReglaNegocioException("Ya existe un proveedor con ese nombre.");
+        }
     }
 }

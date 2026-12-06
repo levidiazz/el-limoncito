@@ -28,6 +28,9 @@
             <li th:each="e : ${bajoMinimo}"
                 th:text="${e.nombre + ' (' + e.presentacion + '): ' + e.existencia + ' de ' + e.stockMinimo + ' mínimas'}"></li>
         </ul>
+        <a class="btn btn-sm btn-principal mt-2" th:href="@{/sugerencias}" sec:authorize="hasRole('GERENTE_GENERAL')">
+            <i class="bi bi-lightbulb me-1"></i>Ver sugerencia de pedido</a>
+        <p class="mb-0 mt-2 small" sec:authorize="hasRole('ALMACEN')">El Gerente General revisa estos productos en la sugerencia de pedido.</p>
     </div>
 
     <div class="panel table-responsive">

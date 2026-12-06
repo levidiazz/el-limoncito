@@ -8,13 +8,17 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 public class ConfiguracionWeb implements WebMvcConfigurer {
 
     private final LecturaNotificacionesInterceptor lecturaNotificaciones;
+    private final CambioContrasenaInterceptor cambioContrasena;
 
-    public ConfiguracionWeb(LecturaNotificacionesInterceptor lecturaNotificaciones) {
+    public ConfiguracionWeb(LecturaNotificacionesInterceptor lecturaNotificaciones, CambioContrasenaInterceptor cambioContrasena) {
         this.lecturaNotificaciones = lecturaNotificaciones;
+        this.cambioContrasena = cambioContrasena;
     }
 
     @Override
     public void addInterceptors(InterceptorRegistry registro) {
+        registro.addInterceptor(cambioContrasena)
+                .excludePathPatterns("/css/**", "/js/**", "/login", "/error", "/favicon.ico");
         registro.addInterceptor(lecturaNotificaciones)
                 .excludePathPatterns("/css/**", "/js/**", "/login", "/error", "/favicon.ico");
     }

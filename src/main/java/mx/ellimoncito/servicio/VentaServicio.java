@@ -56,6 +56,10 @@ public class VentaServicio {
         return detalleVentaRepositorio.findByVentaIdOrderByIdAsc(idVenta);
     }
 
+    public boolean carritoVacio() {
+        return carritoServicio.vista().vacio();
+    }
+
     @Transactional
     public Venta cobrar(BigDecimal efectivoRecibido) {
         CarritoVista carrito = carritoServicio.vista();

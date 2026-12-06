@@ -31,7 +31,8 @@ public final class ModuloBitacora {
             return "SISTEMA";
         }
         if (accion.equals("INICIO_SESION") || accion.equals("INTENTO_FALLIDO")
-                || accion.equals("CUENTA_BLOQUEADA") || accion.equals("CAMBIO_CONTRASENA")) {
+                || accion.equals("CUENTA_BLOQUEADA") || accion.equals("CAMBIO_CONTRASENA")
+                || accion.equals("CIERRE_SESION")) {
             return "ACCESO";
         }
         if (accion.startsWith("USUARIO_")) {

@@ -5,6 +5,7 @@ import mx.ellimoncito.formulario.ClienteFormulario;
 import mx.ellimoncito.modelo.Cliente;
 import mx.ellimoncito.repositorio.ClienteRepositorio;
 import org.springframework.stereotype.Service;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -53,7 +54,7 @@ public class ClienteServicio {
         cliente.setNombre(formulario.getNombre().trim());
         cliente.setTelefono(telefono);
         cliente.setPerfil(formulario.getPerfil());
-        Cliente guardado = clienteRepositorio.save(cliente);
+        Cliente guardado = guardar(cliente);
         bitacoraServicio.registrar("CLIENTE_ALTA",
                 "Se registró al cliente " + guardado.getNombre() + " con perfil " + guardado.getPerfilLegible() + ".");
         return guardado;
@@ -71,7 +72,7 @@ public class ClienteServicio {
         cliente.setNombre(formulario.getNombre().trim());
         cliente.setTelefono(telefono);
         cliente.setPerfil(formulario.getPerfil());
-        Cliente guardado = clienteRepositorio.save(cliente);
+        Cliente guardado = guardar(cliente);
         if (cambioPerfil) {
             bitacoraServicio.registrar("CLIENTE_PERFIL",
                     "El perfil de " + guardado.getNombre() + " cambió de " + perfilAnterior + " a "
@@ -105,5 +106,13 @@ public class ClienteServicio {
     private String telefonoDe(ClienteFormulario formulario) {
         String telefono = formulario.getTelefono() == null ? "" : formulario.getTelefono().trim();
         return telefono.isEmpty() ? null : telefono;
+    }
+
+    private Cliente guardar(Cliente cliente) {
+        try {
+            return clienteRepositorio.saveAndFlush(cliente);
+        } catch (DataIntegrityViolationException e) {
+            throw new ReglaNegocioException("Ya existe un cliente con ese teléfono.");
+        }
     }
 }

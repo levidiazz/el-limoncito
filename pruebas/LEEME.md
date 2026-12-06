@@ -1,4 +1,10 @@
-# Pruebas del Sprint 4
+# Pruebas automatizadas
+
+## Sprint 5
+
+`pruebas_sprint5.py` recorre el flujo completo del negocio con los cuatro roles (proveedor, producto, entrada, venta con depósito, devolución autorizada, entrega de vacíos, panel, reportes, bitácora y respaldo), revisa la matriz de permisos, comprueba los 19 defectos corregidos, la aceptación de fichas del Sprint 2 y el tiempo de respuesta de 15 pantallas (RNF-001). Se ejecuta igual que la del Sprint 4.
+
+## Sprint 4
 
 Recorre el sistema en ejecución como lo haría cada rol y comprueba las correcciones de la revisión y las historias del Sprint 4: lectura obligatoria de notificaciones del gerente, almacén y catálogo, cajero sin existencias y devolución con autorización, validaciones de usuarios y contraseñas, bitácora, panel, reportes en PDF y Excel, predicción, sugerencias de pedido y respaldos.
 

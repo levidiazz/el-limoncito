@@ -76,6 +76,20 @@ Correcciones de la revisión del Reporte 3:
 - Almacén da de alta y modifica productos y categorías; el Gerente General solo los consulta.
 - Cajero: no ve existencias; inicia la devolución de envases y el Gerente General la autoriza o la rechaza.
 
+## Sprint 5: pruebas y cierre
+
+Pruebas integrales con los cuatro roles, pruebas de aceptación de las fichas y corrección de 19 defectos (ver `pruebas/pruebas_sprint5.py`):
+
+- Páginas de error propias en español (403, 404, 400 y 500) y aviso en lugar de error al descargar un respaldo que ya no existe.
+- Mensajes claros para números fuera de rango y precios con demasiadas cifras.
+- Un doble clic ya no registra dos ventas ni duplica registros; teléfono de cliente y nombre de proveedor únicos también en la base de datos.
+- La sesión se cierra a los 15 minutos sin actividad, con aviso un minuto antes; al cerrar sesión se avisa si hay una venta sin cobrar o datos sin guardar; el cierre queda en la bitácora.
+- El inicio de sesión indica los intentos restantes; la cuenta nueva cambia su contraseña al entrar y, al cambiarla, se pide iniciar sesión de nuevo.
+- Confirmación antes de dar de baja, eliminar o cancelar, con aviso si el producto aún tiene existencia.
+- Aviso de fechas invertidas en entradas y mermas, enlace de la alerta de stock mínimo a la sugerencia de pedido, historial por tipo de envase, proveedor en la entrega de vacíos y bitácora de los movimientos de envases.
+
+Documentación: `docs/manual_usuario.md` y `docs/documentacion_tecnica.md`. Despliegue: carpeta `despliegue` y perfil `produccion`.
+
 ## Predicción, sugerencias y respaldos
 
 - La predicción usa Python (`ia/predecir.py`). Instalar una vez las librerías con `pip install -r ia/requirements.txt`. Si el comando no es `python3`, cambiar `limoncito.ia.python` en `application.properties`.

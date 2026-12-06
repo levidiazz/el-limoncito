@@ -8,5 +8,7 @@ public interface MovimientoEnvaseRepositorio extends JpaRepository<MovimientoEnv
 
     List<MovimientoEnvase> findTop500ByOrderByFechaHoraDesc();
 
+    List<MovimientoEnvase> findTop500ByTipoEnvaseIdOrderByFechaHoraDesc(Integer idTipo);
+
     boolean existsByTipoEnvaseId(Integer idTipoEnvase);
 }

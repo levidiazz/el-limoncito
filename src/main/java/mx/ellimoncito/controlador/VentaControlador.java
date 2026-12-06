@@ -4,7 +4,11 @@ import java.math.BigDecimal;
 import mx.ellimoncito.modelo.Venta;
 import mx.ellimoncito.servicio.ReglaNegocioException;
 import mx.ellimoncito.servicio.VentaServicio;
+import jakarta.servlet.http.HttpSession;
+import java.time.Duration;
+import java.time.Instant;
 import org.springframework.stereotype.Controller;
+import org.springframework.web.util.WebUtils;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -30,15 +34,30 @@ public class VentaControlador {
     }
 
     @PostMapping("/cobrar")
-    public String cobrar(@RequestParam(required = false) BigDecimal efectivoRecibido, RedirectAttributes mensajes) {
-        try {
-            Venta venta = ventaServicio.cobrar(efectivoRecibido);
-            mensajes.addFlashAttribute("exito", "Venta registrada. Entrega el cambio al cliente.");
-            return "redirect:/ventas/" + venta.getId();
-        } catch (ReglaNegocioException e) {
-            mensajes.addFlashAttribute("error", e.getMessage());
-            return "redirect:/ventas/nueva";
+    public String cobrar(@RequestParam(required = false) BigDecimal efectivoRecibido, HttpSession sesion,
+                         RedirectAttributes mensajes) {
+        synchronized (WebUtils.getSessionMutex(sesion)) {
+            UltimoCobro ultimo = (UltimoCobro) sesion.getAttribute(ULTIMO_COBRO);
+            try {
+                Venta venta = ventaServicio.cobrar(efectivoRecibido);
+                sesion.setAttribute(ULTIMO_COBRO, new UltimoCobro(venta.getId(), Instant.now()));
+                mensajes.addFlashAttribute("exito", "Venta registrada. Entrega el cambio al cliente.");
+                return "redirect:/ventas/" + venta.getId();
+            } catch (ReglaNegocioException e) {
+                if (ultimo != null && ventaServicio.carritoVacio()
+                        && Duration.between(ultimo.momento(), Instant.now()).getSeconds() < 15) {
+                    mensajes.addFlashAttribute("exito", "La venta ya estaba registrada; no se cobró dos veces.");
+                    return "redirect:/ventas/" + ultimo.idVenta();
+                }
+                mensajes.addFlashAttribute("error", e.getMessage());
+                return "redirect:/ventas/nueva";
+            }
         }
+    }
+
+    private static final String ULTIMO_COBRO = "ultimoCobro";
+
+    private record UltimoCobro(Integer idVenta, Instant momento) implements java.io.Serializable {
     }
 
     @GetMapping("/{id}")

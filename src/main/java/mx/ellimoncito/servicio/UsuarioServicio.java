@@ -80,6 +80,7 @@ public class UsuarioServicio {
         usuario.setIntentosFallidos(0);
         usuario.setBloqueado(false);
         usuario.setActivo(true);
+        usuario.setCambiarContrasena(true);
         Usuario guardado = usuarioRepositorio.save(usuario);
         bitacoraServicio.registrar("USUARIO_ALTA",
                 "Se registró al usuario " + guardado.getUsuario() + " con rol " + guardado.getRol().getNombre() + ".");
@@ -107,6 +108,7 @@ public class UsuarioServicio {
             PoliticaContrasena.validar(contrasena);
             PoliticaContrasena.validarConfirmacion(contrasena, formulario.getConfirmacion());
             usuario.setContrasenaHash(passwordEncoder.encode(contrasena));
+            usuario.setCambiarContrasena(!actual.getId().equals(id));
         }
         Usuario guardado = usuarioRepositorio.save(usuario);
         String detalle = "Se modificó al usuario " + guardado.getUsuario() + ".";

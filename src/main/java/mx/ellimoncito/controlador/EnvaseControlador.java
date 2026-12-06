@@ -25,9 +25,12 @@ public class EnvaseControlador {
     }
 
     @GetMapping
-    public String lista(Model modelo) {
+    public String lista(@RequestParam(required = false) Integer tipo, Model modelo) {
         modelo.addAttribute("tipos", envaseServicio.listar());
-        modelo.addAttribute("movimientos", envaseServicio.ultimosMovimientos());
+        modelo.addAttribute("tipoFiltro", tipo);
+        modelo.addAttribute("nombresProveedores", envaseServicio.proveedoresActivos().stream()
+                .collect(java.util.stream.Collectors.toMap(p -> p.getId(), p -> p.getNombre())));
+        modelo.addAttribute("movimientos", envaseServicio.movimientosDe(tipo));
         return "envases/lista";
     }
 
@@ -110,13 +113,15 @@ public class EnvaseControlador {
     @GetMapping("/movimiento")
     public String movimiento(Model modelo) {
         modelo.addAttribute("tipos", envaseServicio.listarActivos());
+        modelo.addAttribute("proveedores", envaseServicio.proveedoresActivos());
         return "envases/movimiento";
     }
 
     @PostMapping("/entrega")
-    public String entrega(@RequestParam Integer idTipo, @RequestParam Integer cantidad, RedirectAttributes mensajes) {
+    public String entrega(@RequestParam Integer idTipo, @RequestParam(required = false) Integer idProveedor,
+                          @RequestParam Integer cantidad, RedirectAttributes mensajes) {
         try {
-            envaseServicio.registrarEntregaAProveedor(idTipo, cantidad);
+            envaseServicio.registrarEntregaAProveedor(idTipo, idProveedor, cantidad);
             mensajes.addFlashAttribute("exito", "Entrega al proveedor registrada.");
             return "redirect:/envases";
         } catch (ReglaNegocioException e) {

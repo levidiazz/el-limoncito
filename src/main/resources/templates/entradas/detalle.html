@@ -14,7 +14,8 @@
                 Total <strong th:text="${#numbers.formatDecimal(entrada.total, 1, 'COMMA', 2, 'POINT')}"></strong>
             </div>
         </div>
-        <form th:action="@{/entradas/{id}/cancelar(id=${entrada.id})}" method="post">
+        <form th:action="@{/entradas/{id}/cancelar(id=${entrada.id})}" method="post"
+              data-confirmar="¿Cancelar esta entrada? Sus unidades se descontarán de la existencia y la entrada quedará marcada como cancelada.">
             <button class="btn btn-peligro" type="submit">Cancelar entrada</button>
         </form>
     </div>
@@ -77,7 +78,8 @@
                 <td th:text="${l.fechaCaducidad != null} ? ${#temporals.format(l.fechaCaducidad, 'dd/MM/yyyy')} : 'Sin caducidad'"></td>
                 <td class="text-end text-nowrap">
                     <a class="btn btn-sm btn-secundario" th:href="@{/entradas/lotes/{id}/editar(id=${l.id})}">Corregir</a>
-                    <form class="d-inline" th:action="@{/entradas/lotes/{id}/quitar(id=${l.id})}" method="post">
+                    <form class="d-inline" th:action="@{/entradas/lotes/{id}/quitar(id=${l.id})}" method="post"
+                          data-confirmar="¿Quitar este producto de la entrada? Sus unidades se descontarán de la existencia.">
                         <button class="btn btn-sm btn-peligro" type="submit">Quitar</button>
                     </form>
                 </td>

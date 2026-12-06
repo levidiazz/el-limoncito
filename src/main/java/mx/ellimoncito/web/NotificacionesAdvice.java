@@ -3,6 +3,7 @@ package mx.ellimoncito.web;
 import java.util.List;
 import mx.ellimoncito.modelo.Notificacion;
 import mx.ellimoncito.seguridad.RolActual;
+import mx.ellimoncito.servicio.CarritoServicio;
 import mx.ellimoncito.servicio.NotificacionServicio;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -11,9 +12,16 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 public class NotificacionesAdvice {
 
     private final NotificacionServicio notificacionServicio;
+    private final CarritoServicio carritoServicio;
 
-    public NotificacionesAdvice(NotificacionServicio notificacionServicio) {
+    public NotificacionesAdvice(NotificacionServicio notificacionServicio, CarritoServicio carritoServicio) {
         this.notificacionServicio = notificacionServicio;
+        this.carritoServicio = carritoServicio;
+    }
+
+    @ModelAttribute("carritoUnidades")
+    public Integer carritoUnidades() {
+        return NotificacionServicio.VENTAS.equals(RolActual.actual()) ? carritoServicio.unidadesEnCarrito() : 0;
     }
 
     @ModelAttribute("notifPendientes")

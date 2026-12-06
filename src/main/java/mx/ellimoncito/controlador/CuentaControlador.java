@@ -1,6 +1,11 @@
 package mx.ellimoncito.controlador;
 
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 import mx.ellimoncito.servicio.CuentaServicio;
+import mx.ellimoncito.web.CambioObligatorio;
+import org.springframework.ui.Model;
 import mx.ellimoncito.servicio.ReglaNegocioException;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -20,17 +25,25 @@ public class CuentaControlador {
     }
 
     @GetMapping("/contrasena")
-    public String formulario() {
+    public String formulario(HttpSession sesion, Model modelo) {
+        modelo.addAttribute("cambioObligatorio", sesion.getAttribute(CambioObligatorio.ATRIBUTO) != null);
         return "cuenta/contrasena";
     }
 
     @PostMapping("/contrasena")
     public String cambiar(@RequestParam String actual, @RequestParam String nueva,
-                          @RequestParam String confirmacion, RedirectAttributes mensajes) {
+                          @RequestParam String confirmacion, HttpServletRequest peticion, RedirectAttributes mensajes) {
         try {
             cuentaServicio.cambiarContrasena(actual, nueva, confirmacion);
-            mensajes.addFlashAttribute("exito", "Contraseña actualizada.");
-            return "redirect:/";
+            try {
+                peticion.logout();
+            } catch (ServletException e) {
+                peticion.getSession().invalidate();
+            }
+            if (peticion.getSession(false) != null) {
+                peticion.getSession(false).invalidate();
+            }
+            return "redirect:/login?contrasena";
         } catch (ReglaNegocioException e) {
             mensajes.addFlashAttribute("error", e.getMessage());
             return "redirect:/cuenta/contrasena";

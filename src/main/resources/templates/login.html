@@ -22,18 +22,23 @@
             <h1>Iniciar sesión</h1>
             <p class="subtitulo">Ingresa con tu usuario y contraseña.</p>
             <form class="panel" th:action="@{/login}" method="post">
-                <div class="alert alert-danger" th:if="${param.error}" data-autocerrar="8000">Usuario o contraseña incorrectos.</div>
+                <div class="alert alert-danger" th:if="${param.error}" data-autocerrar="12000">Usuario o contraseña incorrectos.
+                    <th:block th:if="${param.restantes}" th:with="r=${param.restantes[0]}">
+                        <br><strong th:text="${r == '1'} ? 'Te queda 1 intento; al siguiente fallo la cuenta se bloquea.' : 'Te quedan ' + ${r} + ' intentos antes de que la cuenta se bloquee.'"></strong>
+                    </th:block></div>
                 <div class="alert alert-danger" th:if="${param.bloqueado}" data-autocerrar="8000">La cuenta está bloqueada. Solicita al administrador que la desbloquee.</div>
                 <div class="alert alert-warning" th:if="${param.inactivo}" data-autocerrar="8000">La cuenta está dada de baja.</div>
                 <div class="alert alert-success" th:if="${param.salida}" data-autocerrar="5000">Cerraste sesión correctamente.</div>
+                <div class="alert alert-warning" th:if="${param.expirada}" data-autocerrar="12000">Tu sesión se cerró por 15 minutos de inactividad. Inicia sesión de nuevo.</div>
+                <div class="alert alert-success" th:if="${param.contrasena}" data-autocerrar="12000">Tu contraseña se cambió. Inicia sesión con la nueva contraseña.</div>
                 <div class="alert alert-success" th:if="${param.restaurado}" data-autocerrar="8000">La base de datos se restauró correctamente. Inicia sesión de nuevo.</div>
                 <div class="mb-3">
                     <label class="form-label" for="username">Usuario</label>
-                    <input class="form-control" id="username" name="username" type="text" autocomplete="username" autofocus required>
+                    <input class="form-control" id="username" name="username" type="text" autocomplete="username" maxlength="20" autofocus required>
                 </div>
                 <div class="mb-4">
                     <label class="form-label" for="password">Contraseña</label>
-                    <input class="form-control" id="password" name="password" type="password" autocomplete="current-password" required>
+                    <input class="form-control" id="password" name="password" type="password" autocomplete="current-password" maxlength="20" required>
                 </div>
                 <button class="btn btn-principal w-100" type="submit">Entrar</button>
             </form>

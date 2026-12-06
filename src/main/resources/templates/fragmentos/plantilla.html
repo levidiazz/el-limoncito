@@ -72,7 +72,7 @@
             </a>
             <span class="nombre" sec:authentication="name">usuario</span>
             <a class="barra-enlace" th:href="@{/cuenta/contrasena}"><i class="bi bi-key"></i>Cambiar contraseña</a>
-            <form th:action="@{/logout}" method="post">
+            <form id="formSalida" th:action="@{/logout}" method="post" th:attr="data-carrito=${carritoUnidades}">
                 <button type="submit" class="barra-enlace"><i class="bi bi-box-arrow-right"></i>Cerrar sesión</button>
             </form>
         </div>

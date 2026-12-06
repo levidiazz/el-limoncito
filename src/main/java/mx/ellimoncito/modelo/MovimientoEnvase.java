@@ -38,6 +38,17 @@ public class MovimientoEnvase {
     @Column(name = "id_cliente")
     private Integer idCliente;
 
+    @Column(name = "id_proveedor")
+    private Integer idProveedor;
+
+    public Integer getIdProveedor() {
+        return idProveedor;
+    }
+
+    public void setIdProveedor(Integer idProveedor) {
+        this.idProveedor = idProveedor;
+    }
+
     @Column(nullable = false, length = 20)
     private String tipo;
 

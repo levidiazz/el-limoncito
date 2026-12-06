@@ -2,6 +2,7 @@ package mx.ellimoncito.controlador;
 
 import jakarta.validation.Valid;
 import mx.ellimoncito.formulario.ProductoFormulario;
+import mx.ellimoncito.servicio.ExistenciaServicio;
 import mx.ellimoncito.servicio.ProductoServicio;
 import mx.ellimoncito.servicio.ReglaNegocioException;
 import org.springframework.stereotype.Controller;
@@ -20,9 +21,11 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class ProductoControlador {
 
     private final ProductoServicio productoServicio;
+    private final ExistenciaServicio existenciaServicio;
 
-    public ProductoControlador(ProductoServicio productoServicio) {
+    public ProductoControlador(ProductoServicio productoServicio, ExistenciaServicio existenciaServicio) {
         this.productoServicio = productoServicio;
+        this.existenciaServicio = existenciaServicio;
     }
 
     @GetMapping
@@ -30,6 +33,8 @@ public class ProductoControlador {
                         @RequestParam(defaultValue = "0") Integer idCategoria, Model modelo) {
         modelo.addAttribute("productos", productoServicio.buscar(texto, idCategoria));
         modelo.addAttribute("categorias", productoServicio.categorias());
+        modelo.addAttribute("existencias", existenciaServicio.consultar("", 0).stream()
+                .collect(java.util.stream.Collectors.toMap(e -> e.idProducto(), e -> e.existencia() == null ? 0L : e.existencia(), (a, b) -> a)));
         modelo.addAttribute("texto", texto);
         modelo.addAttribute("idCategoria", idCategoria);
         return "productos/lista";

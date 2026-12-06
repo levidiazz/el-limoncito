@@ -33,7 +33,11 @@ public class CuentaServicio {
         if (passwordEncoder.matches(nueva, usuario.getContrasenaHash())) {
             throw new ReglaNegocioException("La nueva contraseña debe ser distinta de la actual.");
         }
+        if (nueva.toLowerCase().contains(usuario.getUsuario().toLowerCase())) {
+            throw new ReglaNegocioException("La nueva contraseña no puede contener tu nombre de usuario.");
+        }
         usuario.setContrasenaHash(passwordEncoder.encode(nueva));
+        usuario.setCambiarContrasena(false);
         usuarioRepositorio.save(usuario);
         bitacoraServicio.registrar(usuario, "CAMBIO_CONTRASENA", "El usuario cambió su contraseña.");
     }

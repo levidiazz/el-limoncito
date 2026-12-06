@@ -11,4 +11,8 @@ public interface ProveedorRepositorio extends JpaRepository<Proveedor, Integer> 
     List<Proveedor> findByActivoTrueOrderByNombreAsc();
 
     List<Proveedor> findAllByOrderByNombreAsc();
+
+    boolean existsByNombreIgnoreCase(String nombre);
+
+    boolean existsByNombreIgnoreCaseAndIdNot(String nombre, Integer id);
 }

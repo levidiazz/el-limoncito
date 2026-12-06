@@ -1,5 +1,7 @@
 package mx.ellimoncito.seguridad;
 
+import jakarta.servlet.http.HttpServletRequest;
+import mx.ellimoncito.servicio.AutenticacionServicio;
 import org.springframework.context.annotation.Bean;
 import org.springframework.http.HttpMethod;
 import org.springframework.context.annotation.Configuration;
@@ -13,7 +15,8 @@ public class SeguridadConfig {
 
     @Bean
     public SecurityFilterChain cadenaDeFiltros(HttpSecurity http, AccesoCorrectoHandler accesoCorrecto,
-                                               AccesoFallidoHandler accesoFallido) throws Exception {
+                                               AccesoFallidoHandler accesoFallido,
+                                               AutenticacionServicio autenticacionServicio) throws Exception {
         http
                 .authorizeHttpRequests(reglas -> reglas
                         .requestMatchers("/login", "/css/**", "/js/**", "/error").permitAll()
@@ -43,10 +46,20 @@ public class SeguridadConfig {
                         .permitAll())
                 .logout(salida -> salida
                         .logoutUrl("/logout")
-                        .logoutSuccessUrl("/login?salida")
+                        .addLogoutHandler((peticion, respuesta, autenticacion) -> {
+                            if (autenticacion != null) {
+                                autenticacionServicio.registrarCierre(autenticacion.getName(), porInactividad(peticion));
+                            }
+                        })
+                        .logoutSuccessHandler((peticion, respuesta, autenticacion) -> respuesta.sendRedirect(
+                                peticion.getContextPath() + (porInactividad(peticion) ? "/login?expirada" : "/login?salida")))
                         .invalidateHttpSession(true)
                         .deleteCookies("JSESSIONID"))
                 .httpBasic(basic -> basic.disable());
         return http.build();
+    }
+
+    private static boolean porInactividad(HttpServletRequest peticion) {
+        return "inactividad".equals(peticion.getParameter("motivo"));
     }
 }

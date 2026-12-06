@@ -31,12 +31,12 @@ public class ProductoFormulario {
 
     @NotNull(message = "El precio de menudeo es obligatorio.")
     @DecimalMin(value = "0.00", message = "El precio no puede ser negativo.")
-    @Digits(integer = 8, fraction = 2, message = "El precio admite máximo 2 decimales.")
+    @Digits(integer = 8, fraction = 2, message = "El precio admite hasta 8 cifras enteras y 2 decimales (máximo 99,999,999.99).")
     private BigDecimal precioMenudeo;
 
     @NotNull(message = "El precio de mayoreo es obligatorio.")
     @DecimalMin(value = "0.00", message = "El precio no puede ser negativo.")
-    @Digits(integer = 8, fraction = 2, message = "El precio admite máximo 2 decimales.")
+    @Digits(integer = 8, fraction = 2, message = "El precio admite hasta 8 cifras enteras y 2 decimales (máximo 99,999,999.99).")
     private BigDecimal precioMayoreo;
 
     @NotNull(message = "La cantidad mínima de mayoreo es obligatoria.")

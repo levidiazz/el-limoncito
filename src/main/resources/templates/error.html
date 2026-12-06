@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/plantilla :: cabecera('Aviso')}"></head>
+<body>
+<main class="pagina-error">
+    <section class="panel tarjeta-error" th:with="codigo=${status != null ? status : 500}">
+        <span class="marca">
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+                <ellipse cx="16" cy="18" rx="12" ry="9" transform="rotate(-28 16 18)" fill="#e9dc4a"/>
+                <path d="M9 17c1.5-3.5 5-5.5 9-5.5" fill="none" stroke="#faf6cf" stroke-width="1.6" stroke-linecap="round"/>
+                <path d="M21 8c1.8-3 5-3.8 8-3.2-.4 3.2-3.4 5.6-8 3.2z" fill="#7fc15a"/>
+            </svg>
+            <span>El Limoncito</span>
+        </span>
+        <th:block th:switch="${codigo}">
+            <th:block th:case="403">
+                <i class="bi bi-shield-lock icono-error" aria-hidden="true"></i>
+                <h1>No tienes permiso para entrar aquí</h1>
+                <p>Esta pantalla pertenece a otro rol. Si necesitas usarla, pide al administrador que revise tu cuenta.</p>
+            </th:block>
+            <th:block th:case="404">
+                <i class="bi bi-signpost-split icono-error" aria-hidden="true"></i>
+                <h1>No encontramos esa página</h1>
+                <p>La dirección no existe o el registro ya no está disponible. Regresa al inicio y entra desde el menú.</p>
+            </th:block>
+            <th:block th:case="400">
+                <i class="bi bi-exclamation-diamond icono-error" aria-hidden="true"></i>
+                <h1>La dirección no es válida</h1>
+                <p>Algún dato de la dirección está escrito de forma incorrecta. Entra desde el menú en lugar de escribir la dirección.</p>
+            </th:block>
+            <th:block th:case="*">
+                <i class="bi bi-tools icono-error" aria-hidden="true"></i>
+                <h1>Algo salió mal</h1>
+                <p>La plataforma no pudo completar la operación y no se guardó ningún cambio a medias. Inténtalo de nuevo; si se repite, avisa al administrador.</p>
+            </th:block>
+        </th:block>
+        <p class="codigo-error">Código <span th:text="${codigo}">500</span></p>
+        <div class="d-flex gap-2 justify-content-center flex-wrap">
+            <a class="btn btn-principal" th:href="@{/}"><i class="bi bi-house-door me-1"></i>Ir al inicio</a>
+            <button class="btn btn-secundario" type="button" onclick="history.back()"><i class="bi bi-arrow-left me-1"></i>Regresar</button>
+        </div>
+    </section>
+</main>
+</body>
+</html>

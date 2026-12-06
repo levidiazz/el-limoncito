@@ -79,12 +79,19 @@ public class RespaldoControlador {
     }
 
     @GetMapping("/descargar/{nombre}")
-    public ResponseEntity<Resource> descargar(@PathVariable String nombre) {
-        Path archivo = respaldoServicio.archivo(nombre);
-        if (!Files.isReadable(archivo)) {
-            return ResponseEntity.notFound().build();
+    public Object descargar(@PathVariable String nombre, RedirectAttributes mensajes) {
+        Path archivo;
+        try {
+            archivo = respaldoServicio.archivo(nombre);
+        } catch (ReglaNegocioException e) {
+            mensajes.addFlashAttribute("error", e.getMessage() + " Actualiza la lista y elige otro respaldo.");
+            return "redirect:/respaldos";
         }
-        return ResponseEntity.ok()
+        if (!Files.isReadable(archivo)) {
+            mensajes.addFlashAttribute("error", "No se pudo leer el respaldo " + nombre + ".");
+            return "redirect:/respaldos";
+        }
+        return ResponseEntity.<Resource>ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + nombre + "\"")
                 .contentType(MediaType.APPLICATION_OCTET_STREAM)
                 .body(new FileSystemResource(archivo));

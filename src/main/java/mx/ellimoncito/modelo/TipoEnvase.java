@@ -29,7 +29,7 @@ public class TipoEnvase {
 
     @NotNull(message = "El depósito es obligatorio.")
     @DecimalMin(value = "0.01", message = "El depósito debe ser mayor que cero.")
-    @Digits(integer = 8, fraction = 2, message = "El depósito admite máximo 2 decimales.")
+    @Digits(integer = 8, fraction = 2, message = "El depósito admite hasta 8 cifras enteras y 2 decimales (máximo 99,999,999.99).")
     @Column(name = "valor_deposito", nullable = false, precision = 10, scale = 2)
     private BigDecimal valorDeposito;
 

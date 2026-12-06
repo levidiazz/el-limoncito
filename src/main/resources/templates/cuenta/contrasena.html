@@ -6,6 +6,11 @@
 <main class="container py-4" style="max-width: 480px;">
     <div th:replace="~{fragmentos/plantilla :: mensajes}"></div>
     <h1 class="h4 mb-3">Cambiar contraseña</h1>
+    <div class="alert alert-warning" th:if="${cambioObligatorio}">
+        <strong>Antes de continuar, cambia tu contraseña.</strong> La que tienes es la contraseña inicial que te dio el administrador.
+        Al guardar la nueva, inicia sesión otra vez.
+    </div>
+    <p class="text-muted" th:unless="${cambioObligatorio}">Al guardar la nueva contraseña, la plataforma cierra tu sesión para que entres con ella.</p>
     <form data-registro class="panel" th:action="@{/cuenta/contrasena}" method="post">
         <div class="mb-3">
             <label class="form-label" for="actual">Contraseña actual</label>
@@ -19,6 +24,7 @@
                 <li data-regla="longitud"><i class="bi bi-circle"></i> De 8 a 15 caracteres</li>
                 <li data-regla="numero"><i class="bi bi-circle"></i> Al menos un número</li>
                 <li data-regla="especial"><i class="bi bi-circle"></i> Al menos un carácter especial (# $ @ &amp;)</li>
+                <li><i class="bi bi-info-circle"></i> Distinta de la actual y sin tu nombre de usuario</li>
             </ul>
         </div>
         <div class="mb-3">
@@ -29,7 +35,7 @@
         </div>
         <div class="d-flex gap-2">
             <button class="btn btn-principal" type="submit">Guardar</button>
-            <a class="btn btn-secundario" th:href="@{/}">Cancelar</a>
+            <a class="btn btn-secundario" th:href="@{/}" th:unless="${cambioObligatorio}">Cancelar</a>
         </div>
     </form>
 </main>

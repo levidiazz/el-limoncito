@@ -40,6 +40,17 @@ public class Usuario {
     @Column(nullable = false)
     private Boolean activo = true;
 
+    @Column(name = "cambiar_contrasena", nullable = false)
+    private Boolean cambiarContrasena = false;
+
+    public Boolean getCambiarContrasena() {
+        return cambiarContrasena;
+    }
+
+    public void setCambiarContrasena(Boolean cambiarContrasena) {
+        this.cambiarContrasena = cambiarContrasena;
+    }
+
     public Integer getId() {
         return id;
     }

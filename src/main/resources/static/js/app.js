@@ -1,3 +1,33 @@
+/* Sprint 5: cuadro de confirmación propio, con los colores de la plataforma, en lugar del aviso del navegador. */
+window.limoncitoConfirmar = function (mensaje, alAceptar, textoBoton) {
+    var anterior = document.getElementById("modalConfirmar");
+    if (anterior) {
+        anterior.remove();
+    }
+    var modal = document.createElement("div");
+    modal.className = "modal fade";
+    modal.id = "modalConfirmar";
+    modal.tabIndex = -1;
+    modal.setAttribute("aria-modal", "true");
+    modal.setAttribute("role", "dialog");
+    modal.innerHTML = '<div class="modal-dialog modal-dialog-centered"><div class="modal-content">'
+        + '<div class="modal-header"><h2 class="modal-title h6"><i class="bi bi-exclamation-triangle me-2"></i>Confirma la acción</h2>'
+        + '<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button></div>'
+        + '<div class="modal-body"></div>'
+        + '<div class="modal-footer"><button type="button" class="btn btn-secundario" data-bs-dismiss="modal">Cancelar</button>'
+        + '<button type="button" class="btn btn-peligro" data-aceptar></button></div></div></div>';
+    modal.querySelector(".modal-body").textContent = mensaje;
+    modal.querySelector("[data-aceptar]").textContent = textoBoton || "Sí, continuar";
+    document.body.appendChild(modal);
+    var instancia = new bootstrap.Modal(modal);
+    modal.querySelector("[data-aceptar]").addEventListener("click", function () {
+        instancia.hide();
+        alAceptar();
+    });
+    modal.addEventListener("hidden.bs.modal", function () { modal.remove(); });
+    instancia.show();
+};
+
 document.addEventListener("DOMContentLoaded", function () {
     document.querySelectorAll("[data-autocerrar]").forEach(function (aviso) {
         var restante = parseInt(aviso.getAttribute("data-autocerrar"), 10) || 5000;
@@ -58,9 +88,20 @@ document.addEventListener("DOMContentLoaded", function () {
     }
     document.querySelectorAll("form[data-confirmar]").forEach(function (formulario) {
         formulario.addEventListener("submit", function (evento) {
-            if (!window.confirm(formulario.getAttribute("data-confirmar"))) {
-                evento.preventDefault();
+            if (formulario.dataset.confirmado === "1") {
+                delete formulario.dataset.confirmado;
+                return;
             }
+            evento.preventDefault();
+            var boton = evento.submitter;
+            window.limoncitoConfirmar(formulario.getAttribute("data-confirmar"), function () {
+                formulario.dataset.confirmado = "1";
+                if (formulario.requestSubmit) {
+                    formulario.requestSubmit(boton || undefined);
+                } else {
+                    formulario.submit();
+                }
+            }, formulario.getAttribute("data-confirmar-boton"));
         });
     });
     document.querySelectorAll("[data-solo-letras]").forEach(function (campo) {
@@ -588,4 +629,110 @@ document.addEventListener("DOMContentLoaded", function () {
     document.addEventListener("DOMContentLoaded", function () {
         document.querySelectorAll("[data-codigo-barras]").forEach(dibujar);
     });
+})();
+
+/* ===== Sprint 5: correcciones de las pruebas integrales ===== */
+(function () {
+    var formSalida = document.getElementById("formSalida");
+
+    // D-09: formularios con cambios sin guardar (HU-1.2b y HU-1.2d).
+    var hayCambios = false;
+    document.querySelectorAll("form[data-registro]").forEach(function (formulario) {
+        formulario.addEventListener("input", function () { hayCambios = true; });
+        formulario.addEventListener("change", function () { hayCambios = true; });
+        formulario.addEventListener("submit", function () { hayCambios = false; });
+    });
+
+    // D-05 y D-06: un formulario se envía una sola vez aunque se pulse dos veces el botón.
+    document.addEventListener("submit", function (evento) {
+        var formulario = evento.target;
+        if (evento.defaultPrevented || (formulario.method || "get").toLowerCase() !== "post") {
+            return;
+        }
+        if (formulario.dataset.enviando === "1") {
+            evento.preventDefault();
+            return;
+        }
+        formulario.dataset.enviando = "1";
+        setTimeout(function () {
+            formulario.querySelectorAll("button[type=submit], input[type=submit]").forEach(function (boton) {
+                boton.disabled = true;
+                if (boton.tagName === "BUTTON" && !boton.querySelector(".spinner-border")) {
+                    boton.insertAdjacentHTML("afterbegin", '<span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>');
+                }
+            });
+        }, 0);
+    });
+    window.addEventListener("pageshow", function () {
+        document.querySelectorAll("form[data-enviando]").forEach(function (formulario) {
+            delete formulario.dataset.enviando;
+            formulario.querySelectorAll("button[type=submit], input[type=submit]").forEach(function (boton) {
+                boton.disabled = false;
+                var giro = boton.querySelector(".spinner-border");
+                if (giro) { giro.remove(); }
+            });
+        });
+    });
+
+    if (!formSalida) {
+        return;
+    }
+
+    // D-09: al cerrar sesión se avisa si hay una venta sin cobrar o cambios sin guardar (HU-1.2).
+    var porInactividad = false;
+    formSalida.addEventListener("submit", function (evento) {
+        if (porInactividad) {
+            return;
+        }
+        var unidades = parseInt(formSalida.getAttribute("data-carrito") || "0", 10);
+        var mensaje = null;
+        if (unidades > 0) {
+            mensaje = "Hay una venta sin cobrar con " + unidades + (unidades === 1 ? " unidad" : " unidades")
+                + " en el carrito. Si cierras sesión, el carrito se perderá. ¿Cerrar sesión?";
+        } else if (hayCambios) {
+            mensaje = "Tienes datos capturados sin guardar. Si cierras sesión, se perderán. ¿Cerrar sesión?";
+        }
+        if (mensaje && formSalida.dataset.confirmado !== "1") {
+            evento.preventDefault();
+            window.limoncitoConfirmar(mensaje, function () {
+                formSalida.dataset.confirmado = "1";
+                formSalida.submit();
+            }, "Cerrar sesión");
+        }
+    });
+
+    // D-08: la sesión se cierra a los 15 minutos sin actividad; se avisa un minuto antes (HU-1.1).
+    var LIMITE = 15 * 60 * 1000;
+    var AVISO = 14 * 60 * 1000;
+    var ultimaActividad = Date.now();
+    var aviso = null;
+    var registrarActividad = function () {
+        ultimaActividad = Date.now();
+        if (aviso) {
+            aviso.remove();
+            aviso = null;
+        }
+    };
+    ["click", "keydown", "scroll", "touchstart", "mousemove"].forEach(function (tipo) {
+        document.addEventListener(tipo, registrarActividad, { passive: true });
+    });
+    setInterval(function () {
+        var inactivo = Date.now() - ultimaActividad;
+        if (inactivo >= LIMITE) {
+            porInactividad = true;
+            var motivo = document.createElement("input");
+            motivo.type = "hidden";
+            motivo.name = "motivo";
+            motivo.value = "inactividad";
+            formSalida.appendChild(motivo);
+            formSalida.submit();
+        } else if (inactivo >= AVISO && !aviso) {
+            aviso = document.createElement("div");
+            aviso.className = "alert alert-warning aviso-sesion";
+            aviso.setAttribute("role", "alert");
+            aviso.innerHTML = "<strong>Tu sesión está por cerrarse.</strong> Llevas 14 minutos sin actividad; "
+                + "en un minuto se cerrará. Mueve el ratón o pulsa una tecla para seguir trabajando.";
+            document.body.appendChild(aviso);
+        }
+    }, 5000);
 })();

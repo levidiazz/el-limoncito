@@ -13,7 +13,7 @@
 
     <groupId>mx.ellimoncito</groupId>
     <artifactId>el-limoncito</artifactId>
-    <version>0.2.0</version>
+    <version>1.0.0</version>
     <name>el-limoncito</name>
     <description>Plataforma de análisis comercial, control operativo y predicción de ventas para El Limoncito</description>
 

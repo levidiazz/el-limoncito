@@ -32,6 +32,11 @@ public class MermaControlador {
                         @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate desde,
                         @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate hasta,
                         Model modelo) {
+        if (desde != null && hasta != null && desde.isAfter(hasta)) {
+            modelo.addAttribute("error", "La fecha inicial no puede ser posterior a la final. Se muestran los registros sin filtro de fechas.");
+            desde = null;
+            hasta = null;
+        }
         modelo.addAttribute("mermas", mermaServicio.listar(motivo, desde, hasta));
         modelo.addAttribute("motivos", MermaServicio.MOTIVOS);
         modelo.addAttribute("motivo", motivo);

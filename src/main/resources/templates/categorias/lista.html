@@ -24,7 +24,8 @@
                 <td class="text-end" th:text="${c.productos}"></td>
                 <td class="text-end" sec:authorize="hasRole('ALMACEN')">
                     <a class="btn btn-sm btn-secundario" th:href="@{/categorias/{id}/editar(id=${c.categoria.id})}">Modificar</a>
-                    <form class="d-inline" th:action="@{/categorias/{id}/eliminar(id=${c.categoria.id})}" method="post">
+                    <form class="d-inline" th:action="@{/categorias/{id}/eliminar(id=${c.categoria.id})}" method="post"
+                          th:attr="data-confirmar=${'¿Eliminar la categoría ' + c.categoria.nombre + '?'}">
                         <button class="btn btn-sm btn-peligro" type="submit">Eliminar</button>
                     </form>
                 </td>

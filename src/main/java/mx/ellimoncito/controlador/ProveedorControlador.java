@@ -48,7 +48,14 @@ public class ProveedorControlador {
             modelo.addAttribute("accion", "/proveedores");
             return "proveedores/formulario";
         }
-        proveedorServicio.registrar(formulario);
+        try {
+            proveedorServicio.registrar(formulario);
+        } catch (ReglaNegocioException e) {
+            resultado.rejectValue("nombre", "repetido", e.getMessage());
+            modelo.addAttribute("titulo", "Nuevo proveedor");
+            modelo.addAttribute("accion", "/proveedores");
+            return "proveedores/formulario";
+        }
         mensajes.addFlashAttribute("exito", "Proveedor registrado.");
         return "redirect:/proveedores";
     }
@@ -76,7 +83,7 @@ public class ProveedorControlador {
                 mensajes.addFlashAttribute("exito", "Proveedor actualizado.");
                 return "redirect:/proveedores";
             } catch (ReglaNegocioException e) {
-                modelo.addAttribute("error", e.getMessage());
+                resultado.rejectValue("nombre", "repetido", e.getMessage());
             }
         }
         modelo.addAttribute("titulo", "Modificar proveedor");

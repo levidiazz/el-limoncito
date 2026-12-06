@@ -18,6 +18,13 @@
                     </select>
                 </div>
                 <div class="mb-3">
+                    <label class="form-label" for="proveedorEntrega">Proveedor que recibe</label>
+                    <select class="form-select" id="proveedorEntrega" name="idProveedor" required>
+                        <option value="">Selecciona un proveedor</option>
+                        <option th:each="p : ${proveedores}" th:value="${p.id}" th:text="${p.nombre}"></option>
+                    </select>
+                </div>
+                <div class="mb-3">
                     <label class="form-label" for="cantidadEntrega">Cantidad</label>
                     <input class="form-control" id="cantidadEntrega" placeholder="Ej. 10" name="cantidad" type="number" min="1" required>
                 </div>

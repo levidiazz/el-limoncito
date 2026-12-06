@@ -29,11 +29,24 @@ public class AccesoFallidoHandler implements AuthenticationFailureHandler {
         } else if (excepcion instanceof DisabledException) {
             destino = "/login?inactivo";
         } else if (excepcion instanceof BadCredentialsException) {
-            String nombreUsuario = request.getParameter("username");
-            if (nombreUsuario != null && autenticacionServicio.registrarIntentoFallido(nombreUsuario.trim())) {
-                destino = "/login?bloqueado";
+            String nombreUsuario = request.getParameter("username") == null ? "" : request.getParameter("username").trim();
+            Integer restantes = nombreUsuario.isEmpty() ? null : autenticacionServicio.intentosRestantesTrasFallo(nombreUsuario);
+            if (restantes == null) {
+                restantes = intentosSimulados(request, nombreUsuario);
             }
+            destino = restantes == 0 ? "/login?bloqueado" : "/login?error&restantes=" + restantes;
         }
         response.sendRedirect(request.getContextPath() + destino);
+    }
+
+    @SuppressWarnings("unchecked")
+    private int intentosSimulados(HttpServletRequest request, String nombreUsuario) {
+        java.util.Map<String, Integer> fallos = (java.util.Map<String, Integer>) request.getSession().getAttribute("fallosSimulados");
+        if (fallos == null) {
+            fallos = new java.util.HashMap<>();
+            request.getSession().setAttribute("fallosSimulados", fallos);
+        }
+        int usados = fallos.merge(nombreUsuario.toLowerCase(), 1, Integer::sum);
+        return Math.max(1, AutenticacionServicio.MAXIMO_INTENTOS - usados);
     }
 }

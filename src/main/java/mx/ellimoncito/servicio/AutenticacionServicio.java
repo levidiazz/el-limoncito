@@ -30,6 +30,26 @@ public class AutenticacionServicio {
         });
     }
 
+    public boolean debeCambiarContrasena(String nombreUsuario) {
+        return usuarioRepositorio.findByUsuario(nombreUsuario).map(Usuario::getCambiarContrasena).orElse(false);
+    }
+
+    @Transactional
+    public Integer intentosRestantesTrasFallo(String nombreUsuario) {
+        if (registrarIntentoFallido(nombreUsuario)) {
+            return 0;
+        }
+        return usuarioRepositorio.findByUsuario(nombreUsuario)
+                .map(usuario -> Math.max(0, MAXIMO_INTENTOS - usuario.getIntentosFallidos()))
+                .orElse(null);
+    }
+
+    @Transactional
+    public void registrarCierre(String nombreUsuario, boolean porInactividad) {
+        usuarioRepositorio.findByUsuario(nombreUsuario).ifPresent(usuario -> bitacoraServicio.registrar(usuario, "CIERRE_SESION",
+                porInactividad ? "La sesión se cerró por 15 minutos de inactividad." : "Cierre de sesión."));
+    }
+
     @Transactional
     public boolean registrarIntentoFallido(String nombreUsuario) {
         return usuarioRepositorio.findByUsuario(nombreUsuario).map(usuario -> {

@@ -65,6 +65,10 @@ public class CarritoServicio {
         this.lotePepsRepositorio = lotePepsRepositorio;
     }
 
+    public int unidadesEnCarrito() {
+        return carrito.getLineas().values().stream().mapToInt(Integer::intValue).sum();
+    }
+
     public CarritoVista vista() {
         Cliente cliente = null;
         if (carrito.getIdCliente() != null) {
