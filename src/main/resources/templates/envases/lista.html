@@ -21,7 +21,7 @@
                 <th class="text-end">Depósito</th>
                 <th class="text-end">Vacíos en bodega</th>
                 <th>Estado</th>
-                <th></th>
+                <th class="text-end">Opciones</th>
             </tr>
             </thead>
             <tbody>
@@ -34,8 +34,8 @@
                     <span th:unless="${t.activo}" class="badge text-bg-secondary">Inactivo</span>
                 </td>
                 <td class="text-end">
-                    <a class="btn btn-sm btn-secundario" th:href="@{/envases(tipo=${t.id})} + '#historial'">Historial</a>
-                    <a class="btn btn-sm btn-secundario" th:href="@{/envases/{id}/editar(id=${t.id})}">Modificar</a>
+                    <a class="btn btn-sm btn-principal" th:href="@{/envases(tipo=${t.id})} + '#historial'">Historial</a>
+                    <a class="btn btn-sm btn-principal" th:href="@{/envases/{id}/editar(id=${t.id})}">Modificar</a>
                     <form class="d-inline" th:if="${t.activo}" th:action="@{/envases/{id}/baja(id=${t.id})}" method="post"
                           th:attr="data-confirmar=${'¿Dar de baja el tipo de envase ' + t.nombre + '? Ya no se ofrecerá al registrar productos.'}">
                         <button class="btn btn-sm btn-peligro" type="submit">Dar de baja</button>

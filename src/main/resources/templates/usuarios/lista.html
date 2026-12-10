@@ -25,7 +25,7 @@
                 <th>Usuario</th>
                 <th>Rol</th>
                 <th>Estado</th>
-                <th class="text-end">Acciones</th>
+                <th class="text-end">Opciones</th>
             </tr>
             </thead>
             <tbody>
@@ -39,7 +39,7 @@
                     <span th:if="${u.activo and !u.bloqueado}" class="badge text-bg-success">Activo</span>
                 </td>
                 <td class="text-end">
-                    <a class="btn btn-sm btn-secundario" th:href="@{/usuarios/{id}/editar(id=${u.id})}" title="Modificar los datos o el rol"><i class="bi bi-pencil me-1"></i>Modificar</a>
+                    <a class="btn btn-sm btn-principal" th:href="@{/usuarios/{id}/editar(id=${u.id})}" title="Modificar los datos o el rol"><i class="bi bi-pencil me-1"></i>Modificar</a>
                     <form class="d-inline" th:if="${u.bloqueado}" th:action="@{/usuarios/{id}/desbloquear(id=${u.id})}" method="post">
                         <button class="btn btn-sm btn-aviso" type="submit" title="Desbloquear la cuenta"><i class="bi bi-unlock me-1"></i>Desbloquear</button>
                     </form>

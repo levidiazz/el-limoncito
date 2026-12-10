@@ -66,7 +66,7 @@
                 <th class="text-end">Disponible</th>
                 <th class="text-end">Costo</th>
                 <th>Caducidad</th>
-                <th></th>
+                <th class="text-end">Opciones</th>
             </tr>
             </thead>
             <tbody>
@@ -77,7 +77,7 @@
                 <td class="text-end" th:text="${#numbers.formatDecimal(l.costoUnitario, 1, 'COMMA', 2, 'POINT')}"></td>
                 <td th:text="${l.fechaCaducidad != null} ? ${#temporals.format(l.fechaCaducidad, 'dd/MM/yyyy')} : 'Sin caducidad'"></td>
                 <td class="text-end text-nowrap">
-                    <a class="btn btn-sm btn-secundario" th:href="@{/entradas/lotes/{id}/editar(id=${l.id})}">Corregir</a>
+                    <a class="btn btn-sm btn-principal" th:href="@{/entradas/lotes/{id}/editar(id=${l.id})}">Corregir</a>
                     <form class="d-inline" th:action="@{/entradas/lotes/{id}/quitar(id=${l.id})}" method="post"
                           data-confirmar="¿Quitar este producto de la entrada? Sus unidades se descontarán de la existencia.">
                         <button class="btn btn-sm btn-peligro" type="submit">Quitar</button>

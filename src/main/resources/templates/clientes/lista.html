@@ -28,7 +28,7 @@
                 <th>Teléfono</th>
                 <th>Perfil de precio</th>
                 <th>Estado</th>
-                <th></th>
+                <th class="text-end" sec:authorize="hasRole('GERENTE_GENERAL')">Opciones</th>
             </tr>
             </thead>
             <tbody>
@@ -45,7 +45,7 @@
                     <span th:unless="${c.activo}" class="badge text-bg-secondary">Baja</span>
                 </td>
                 <td class="col-acciones" sec:authorize="hasRole('GERENTE_GENERAL')">
-                    <a class="btn btn-sm btn-secundario" th:href="@{/clientes/{id}/editar(id=${c.id})}">Modificar</a>
+                    <a class="btn btn-sm btn-principal" th:href="@{/clientes/{id}/editar(id=${c.id})}">Modificar</a>
                     <form class="d-inline" th:if="${c.activo}" th:action="@{/clientes/{id}/baja(id=${c.id})}" method="post"
                           data-confirmar="¿Dar de baja a este cliente? Sus ventas anteriores se conservan.">
                         <button class="btn btn-sm btn-peligro" type="submit">Dar de baja</button>

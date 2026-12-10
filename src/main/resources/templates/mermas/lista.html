@@ -36,7 +36,7 @@
                 <th>Motivo</th>
                 <th class="text-end">Cantidad</th>
                 <th>Registró</th>
-                <th></th>
+                <th class="text-end">Opciones</th>
             </tr>
             </thead>
             <tbody>
@@ -51,7 +51,7 @@
                     <form class="d-inline-flex gap-1" th:action="@{/mermas/{id}/corregir(id=${m.id})}" method="post">
                         <input class="form-control form-control-sm" style="width: 80px;" type="number" min="1"
                                name="cantidad" th:value="${m.cantidad}" aria-label="Nueva cantidad">
-                        <button class="btn btn-sm btn-secundario" type="submit">Corregir</button>
+                        <button class="btn btn-sm btn-principal" type="submit">Corregir</button>
                     </form>
                     <form class="d-inline" th:action="@{/mermas/{id}/cancelar(id=${m.id})}" method="post"
                           data-confirmar="¿Cancelar esta merma? Las unidades regresarán al lote del que salieron.">

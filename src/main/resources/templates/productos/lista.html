@@ -34,7 +34,7 @@
                 <th class="text-end">Menudeo</th>
                 <th class="text-end">Mayoreo</th>
                 <th>Estado</th>
-                <th class="text-end" sec:authorize="hasRole('ALMACEN')">Acciones</th>
+                <th class="text-end" sec:authorize="hasRole('ALMACEN')">Opciones</th>
             </tr>
             </thead>
             <tbody>
@@ -52,7 +52,7 @@
                     <span th:unless="${p.activo}" class="badge text-bg-secondary">Baja</span>
                 </td>
                 <td class="text-end text-nowrap" sec:authorize="hasRole('ALMACEN')">
-                    <a class="btn btn-sm btn-secundario" th:href="@{/productos/{id}/editar(id=${p.id})}">Modificar</a>
+                    <a class="btn btn-sm btn-principal" th:href="@{/productos/{id}/editar(id=${p.id})}">Modificar</a>
                     <form class="d-inline" th:if="${p.activo}" th:action="@{/productos/{id}/baja(id=${p.id})}" method="post"
                           th:with="ex=${existencias[p.id] != null ? existencias[p.id] : 0}"
                           th:attr="data-confirmar=${ex > 0} ? ${'El producto ' + p.nombre + ' todavía tiene ' + ex + ' unidades en existencia. Si lo das de baja ya no aparecerá en la caja, pero se conservará en los reportes. ¿Darlo de baja?'} : ${'¿Dar de baja el producto ' + p.nombre + '? Ya no aparecerá en la caja, pero se conservará en los reportes.'}">

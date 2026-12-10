@@ -25,7 +25,7 @@
                 <th>Contacto</th>
                 <th>Teléfono</th>
                 <th>Estado</th>
-                <th></th>
+                <th class="text-end">Opciones</th>
             </tr>
             </thead>
             <tbody>
@@ -38,7 +38,7 @@
                     <span th:unless="${p.activo}" class="badge text-bg-secondary">Baja</span>
                 </td>
                 <td class="text-end text-nowrap">
-                    <a class="btn btn-sm btn-secundario" th:href="@{/proveedores/{id}/editar(id=${p.id})}">Modificar</a>
+                    <a class="btn btn-sm btn-principal" th:href="@{/proveedores/{id}/editar(id=${p.id})}">Modificar</a>
                     <form class="d-inline" th:if="${p.activo}" th:action="@{/proveedores/{id}/baja(id=${p.id})}" method="post"
                           th:attr="data-confirmar=${'¿Dar de baja al proveedor ' + p.nombre + '? Sus entradas anteriores se conservan.'}">
                         <button class="btn btn-sm btn-peligro" type="submit">Dar de baja</button>
